@@ -12,7 +12,9 @@ const LabKit = (() => {
   const fixed = (v, d) => { const t = v.toFixed(d); return neat(Number(t) ? t : t.replace('-', '')); };    // always d digits
   const sig = v => { const a = Math.abs(v); return fixed(v, a >= 99.95 ? 1 : a >= 9.995 ? 1 : 2); };     // energies: 168.4, 56.1, 1.92
   const percent = (v, d = 1) => (v > 1e-8 && v < 0.5 * 10 ** (-d - 2) ? '< ' + plain(10 ** -d, d) : plain(v * 100, d)) + '%';
-  const number = text => parseFloat(text.trim().replace(',', '.').replace('−', '-'));
+  const number = text => { // also 1/2 and ½
+    const t = text.trim().replace(',', '.').replace('−', '-').replace(/½|¼|¾/, c => ({ '½': '.5', '¼': '.25', '¾': '.75' })[c]), [a, b] = t.split('/').map(parseFloat); return b ? a / b : a;
+  };
 
   // ---------- Page
   const put = (el, value) => { if (el.textContent !== value) el.textContent = value; };
@@ -50,6 +52,31 @@ const LabKit = (() => {
   };
   const nice = q => { const p = 10 ** Math.floor(Math.log10(q)), r = q / p; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * p; };
   const ticks = (a, b, n) => { const d = nice((b - a) / n), out = []; for (let j = Math.ceil(a / d - 1e-9); j * d <= b + 1e-9 * d; j++) out.push(Number((j * d).toPrecision(12))); return out; };
+
+  // The frame of a graph. It gives back the two functions that turn values into places.
+  function axes(p, [a, b], [lo, hi], { xs, ys, xname, yname, xshow = v => plain(v), yshow = v => plain(v) }) {
+    const { g, w, h, small } = p, x0 = small ? 46 : 58, x1 = w - 14, y0 = h - 24, y1 = 24, X = v => x0 + (x1 - x0) * (v - a) / (b - a), Y = v => y0 - (y0 - y1) * (v - lo) / (hi - lo);
+    for (const v of ys) { stroke(g, v ? INK.rule : '#6d717b', v ? 1 : 1.4, [[x0, Y(v)], [x1, Y(v)]]); say(g, yshow(v), x0 - 8, Y(v) + 5, { color: INK.soft, size: 13, align: 'right', weight: 500 }); }
+    let edge = -99; const wide = say(g, xname, x1, h - 6, { color: INK.soft, size: 13, align: 'right', weight: 500 }); for (const v of xs) { const x = X(v), t = xshow(v); if (x - edge < 30 || x > x1 - wide - 16) continue; stroke(g, '#6d717b', 1, [[x, y0], [x, y0 + 4]]); say(g, t, x, h - 6, { color: INK.soft, size: 13, align: 'center', weight: 500 }); edge = x; }
+    say(g, yname, x0 - 8 > 0 ? 4 : 0, 13, { color: INK.soft, size: 13, weight: 500 }); return { ...p, X, Y, x0, x1, y0, y1 };
+  }
+
+  // The white sheet: each equation has a name, a number and some lines. Only what has changed is set again.
+  function writeSheet({ out, say: said, small }) {
+    const ol = $('equations'); put($('eq-say'), said); put($('eq-small'), small);
+    while (ol.children.length > out.length) ol.lastChild.remove();
+    out.forEach((eq, i) => {
+      let li = ol.children[i]; if (!li) { li = document.createElement('li'); ol.append(li); }
+      li.className = eq.star ? 'star' : ''; const head = `${eq.name}${eq.star ? ' ★' : ''} <small>(${eq.num})</small>`; if (!li.firstChild) li.append(document.createElement('h3')); if (li.dataset.head !== head) { li.dataset.head = head; li.firstChild.innerHTML = head; }
+      while (li.children.length > eq.lines.length + 1) li.lastChild.remove();
+      eq.lines.forEach((l, k) => {
+        let ln = li.children[k + 1]; if (!ln) { ln = document.createElement('div'); ln.className = 'ln'; ln.innerHTML = '<div class="tex"></div><output class="res"></output><output class="chip"></output><div class="how"></div>'; li.append(ln); }
+        const [t, res, chip, how] = ln.children; if (ln.dataset.code !== l.code) { ln.dataset.code = l.code; ln.classList.remove('wide'); tex(t, l.code); }
+        put(res, l.res); put(chip, l.got === null ? l.wait || 'not yet' : l.got); chip.className = 'chip' + (l.got === null ? ' none' : l.same ? ' same' : l.ok ? ' ok' : ''); put(how, l.how || ''); how.hidden = !l.how;
+        if (!ln.classList.contains('wide') && t.scrollWidth > t.clientWidth + 1) ln.classList.add('wide');
+      });
+    });
+  }
 
   // Drag on a canvas: act gets the place of the pointer and the size of the canvas. A finger may also want to scroll the page,
   // so it only counts when it moves sideways or taps, or when `grab` says that it has landed on a handle.
@@ -97,5 +124,5 @@ const LabKit = (() => {
     showTask(0); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
   }
 
-  return { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, drag, taskBar };
+  return { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, axes, writeSheet, drag, taskBar };
 })();
