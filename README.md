@@ -214,7 +214,7 @@ Pen-and-paper problems on the ideas of each video, with worked solutions in a se
 
 Interactive labs that run in the browser, with nothing to install. Each one starts from an example of the lectures.
 
-- **[Lab 4: The ten-nanometre well](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/ten-nanometre-well.html)**, for videos 6, 21 and 22. Find the levels of one electron in ten nanometres of gallium arsenide, move them with one layer of atoms or a voltage, and lift the electron with light.
+- **[Lab 1: The ten-nanometre well](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/ten-nanometre-well.html)**, for videos 6, 21 and 22. Find the levels of one electron in ten nanometres of gallium arsenide, move them with one layer of atoms or a voltage, and lift the electron with light.
 
 ## All 30 lectures
 

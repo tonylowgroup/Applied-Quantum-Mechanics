@@ -6,9 +6,9 @@ homework  one line about the problems. The section shows a set as soon as its PD
 PLAYLIST = None              # the id of the YouTube playlist, once it exists
 SHOW_SOLUTIONS = True        # shows a button for every *_homework_solutions.pdf in the top folder (Professor Nano, 31 Dec 2026)
 LABS = [                     # one dict per lab; its page lies in labs/, its picture in images/
-    dict(n=4, file='ten-nanometre-well.html', image='lab_04_ten_nanometre_well.png', name='The ten-nanometre well', lectures=[6, 21, 22],
+    dict(n=1, file='ten-nanometre-well.html', image='lab_01_ten_nanometre_well.png', name='The ten-nanometre well', lectures=[6, 21, 22],
          heading='A lab in your browser', alt='a well with a tilted floor, its three lowest levels, and the shift of level one against the field',
-         text='Lab 4, the ten-nanometre well: hold one electron in a layer of gallium arsenide. Find its levels, move them with one layer of atoms or a voltage, and lift the electron with light. Fourteen short tasks ask for your prediction first.',
+         text='Lab 1, the ten-nanometre well: hold one electron in a layer of gallium arsenide. Find its levels, move them with one layer of atoms or a voltage, and lift the electron with light. Fourteen short tasks ask for your prediction first.',
          readme='Find the levels of one electron in ten nanometres of gallium arsenide, move them with one layer of atoms or a voltage, and lift the electron with light.'),
 ]
 
