@@ -1,0 +1,300 @@
+# Applied Quantum Mechanics
+
+**A lecture course in 30 videos, from one electron at two slits to a gate for two qubits.**
+
+By the end, you will look at Schrödinger's equation and see pictures, not symbols. Then you will use it to explain a flash memory, a laser and a qubit.
+
+$$
+i\hbar\frac{d}{dt}|\psi\rangle=H|\psi\rangle
+$$
+
+- **Who it is for:** senior undergraduates in physics and in electrical engineering. You need calculus, complex numbers and basic probability. No quantum mechanics yet.
+- **How it teaches:** each video starts with something to watch and a prediction to make. Then comes one derivation, line by line, in bras and kets.
+- **What you see:** animated waves, computed from Schrödinger's equation, in SI units throughout.
+- **What you take away:** a cheat sheet for each video, free to download here.
+
+**[Course website](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/)** · [Cheat sheets](#cheat-sheets) · [Homework](#homework) · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
+
+## Cheat sheets
+
+The key equations of a video, the symbols with their units, and numbers worth remembering. There is one for every lecture.
+
+### Video 1. When an electron is a wave
+
+[![Cheat sheet for Video 1, When an electron is a wave](images/video_01_cheat_sheet.png)](Video_01_When_an_Electron_Is_a_Wave_cheat_sheet.pdf)
+
+**[Open the Video 1 cheat sheet (PDF)](Video_01_When_an_Electron_Is_a_Wave_cheat_sheet.pdf)**
+
+### Video 2. Kets and bras: a state is an arrow
+
+[![Cheat sheet for Video 2, Kets and bras: a state is an arrow](images/video_02_cheat_sheet.png)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_cheat_sheet.pdf)
+
+**[Open the Video 2 cheat sheet (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_cheat_sheet.pdf)**
+
+### Video 3. What a measurement gives you
+
+[![Cheat sheet for Video 3, What a measurement gives you](images/video_03_cheat_sheet.png)](Video_03_What_a_Measurement_Gives_You_cheat_sheet.pdf)
+
+**[Open the Video 3 cheat sheet (PDF)](Video_03_What_a_Measurement_Gives_You_cheat_sheet.pdf)**
+
+### Video 4. The equation that moves the state
+
+[![Cheat sheet for Video 4, The equation that moves the state](images/video_04_cheat_sheet.png)](Video_04_The_Equation_That_Moves_the_State_cheat_sheet.pdf)
+
+**[Open the Video 4 cheat sheet (PDF)](Video_04_The_Equation_That_Moves_the_State_cheat_sheet.pdf)**
+
+### Video 5. How an electron travels
+
+[![Cheat sheet for Video 5, How an electron travels](images/video_05_cheat_sheet.png)](Video_05_How_an_Electron_Travels_cheat_sheet.pdf)
+
+**[Open the Video 5 cheat sheet (PDF)](Video_05_How_an_Electron_Travels_cheat_sheet.pdf)**
+
+### Video 6. An electron in a box
+
+[![Cheat sheet for Video 6, An electron in a box](images/video_06_cheat_sheet.png)](Video_06_An_Electron_in_a_Box_cheat_sheet.pdf)
+
+**[Open the Video 6 cheat sheet (PDF)](Video_06_An_Electron_in_a_Box_cheat_sheet.pdf)**
+
+### Video 7. Quantum dots: size sets the colour
+
+[![Cheat sheet for Video 7, Quantum dots: size sets the colour](images/video_07_cheat_sheet.png)](Video_07_Quantum_Dots_cheat_sheet.pdf)
+
+**[Open the Video 7 cheat sheet (PDF)](Video_07_Quantum_Dots_cheat_sheet.pdf)**
+
+### Video 8. The spring that never rests
+
+[![Cheat sheet for Video 8, The spring that never rests](images/video_08_cheat_sheet.png)](Video_08_The_Spring_That_Never_Rests_cheat_sheet.pdf)
+
+**[Open the Video 8 cheat sheet (PDF)](Video_08_The_Spring_That_Never_Rests_cheat_sheet.pdf)**
+
+### Video 9. Through the wall
+
+[![Cheat sheet for Video 9, Through the wall](images/video_09_cheat_sheet.png)](Video_09_Through_the_Wall_cheat_sheet.pdf)
+
+**[Open the Video 9 cheat sheet (PDF)](Video_09_Through_the_Wall_cheat_sheet.pdf)**
+
+### Video 10. Feeling atoms with a current
+
+[![Cheat sheet for Video 10, Feeling atoms with a current](images/video_10_cheat_sheet.png)](Video_10_Feeling_Atoms_with_a_Current_cheat_sheet.pdf)
+
+**[Open the Video 10 cheat sheet (PDF)](Video_10_Feeling_Atoms_with_a_Current_cheat_sheet.pdf)**
+
+### Video 11. A wall of any shape: uranium and flash memory
+
+[![Cheat sheet for Video 11, A wall of any shape: uranium and flash memory](images/video_11_cheat_sheet.png)](Video_11_A_Wall_of_Any_Shape_cheat_sheet.pdf)
+
+**[Open the Video 11 cheat sheet (PDF)](Video_11_A_Wall_of_Any_Shape_cheat_sheet.pdf)**
+
+### Video 12. Two walls let everything through
+
+[![Cheat sheet for Video 12, Two walls let everything through](images/video_12_cheat_sheet.png)](Video_12_Two_Walls_Let_Everything_Through_cheat_sheet.pdf)
+
+**[Open the Video 12 cheat sheet (PDF)](Video_12_Two_Walls_Let_Everything_Through_cheat_sheet.pdf)**
+
+### Video 13. Two wells share an electron
+
+[![Cheat sheet for Video 13, Two wells share an electron](images/video_13_cheat_sheet.png)](Video_13_Two_Wells_Share_an_Electron_cheat_sheet.pdf)
+
+**[Open the Video 13 cheat sheet (PDF)](Video_13_Two_Wells_Share_an_Electron_cheat_sheet.pdf)**
+
+### Video 14. Many wells make a band
+
+[![Cheat sheet for Video 14, Many wells make a band](images/video_14_cheat_sheet.png)](Video_14_Many_Wells_Make_a_Band_cheat_sheet.pdf)
+
+**[Open the Video 14 cheat sheet (PDF)](Video_14_Many_Wells_Make_a_Band_cheat_sheet.pdf)**
+
+### Video 15. A crystal changes the electron’s mass
+
+[![Cheat sheet for Video 15, A crystal changes the electron’s mass](images/video_15_cheat_sheet.png)](Video_15_A_Crystal_Changes_the_Electrons_Mass_cheat_sheet.pdf)
+
+**[Open the Video 15 cheat sheet (PDF)](Video_15_A_Crystal_Changes_the_Electrons_Mass_cheat_sheet.pdf)**
+
+### Video 16. Conductance comes in steps
+
+[![Cheat sheet for Video 16, Conductance comes in steps](images/video_16_cheat_sheet.png)](Video_16_Conductance_Comes_in_Steps_cheat_sheet.pdf)
+
+**[Open the Video 16 cheat sheet (PDF)](Video_16_Conductance_Comes_in_Steps_cheat_sheet.pdf)**
+
+### Video 17. Why atoms have colours
+
+[![Cheat sheet for Video 17, Why atoms have colours](images/video_17_cheat_sheet.png)](Video_17_Why_Atoms_Have_Colours_cheat_sheet.pdf)
+
+**[Open the Video 17 cheat sheet (PDF)](Video_17_Why_Atoms_Have_Colours_cheat_sheet.pdf)**
+
+### Video 18. Spin: an arrow with two answers
+
+[![Cheat sheet for Video 18, Spin: an arrow with two answers](images/video_18_cheat_sheet.png)](Video_18_Spin_an_Arrow_with_Two_Answers_cheat_sheet.pdf)
+
+**[Open the Video 18 cheat sheet (PDF)](Video_18_Spin_an_Arrow_with_Two_Answers_cheat_sheet.pdf)**
+
+### Video 19. Turning a spin: how MRI sees inside you
+
+[![Cheat sheet for Video 19, Turning a spin: how MRI sees inside you](images/video_19_cheat_sheet.png)](Video_19_Turning_a_Spin_cheat_sheet.pdf)
+
+**[Open the Video 19 cheat sheet (PDF)](Video_19_Turning_a_Spin_cheat_sheet.pdf)**
+
+### Video 20. Why matter takes up space
+
+[![Cheat sheet for Video 20, Why matter takes up space](images/video_20_cheat_sheet.png)](Video_20_Why_Matter_Takes_Up_Space_cheat_sheet.pdf)
+
+**[Open the Video 20 cheat sheet (PDF)](Video_20_Why_Matter_Takes_Up_Space_cheat_sheet.pdf)**
+
+### Video 21. A small push shifts the levels
+
+[![Cheat sheet for Video 21, A small push shifts the levels](images/video_21_cheat_sheet.png)](Video_21_A_Small_Push_Shifts_the_Levels_cheat_sheet.pdf)
+
+**[Open the Video 21 cheat sheet (PDF)](Video_21_A_Small_Push_Shifts_the_Levels_cheat_sheet.pdf)**
+
+### Video 22. How light moves an electron
+
+[![Cheat sheet for Video 22, How light moves an electron](images/video_22_cheat_sheet.png)](Video_22_How_Light_Moves_an_Electron_cheat_sheet.pdf)
+
+**[Open the Video 22 cheat sheet (PDF)](Video_22_How_Light_Moves_an_Electron_cheat_sheet.pdf)**
+
+### Video 23. The laser: photons that copy each other
+
+[![Cheat sheet for Video 23, The laser: photons that copy each other](images/video_23_cheat_sheet.png)](Video_23_The_Laser_cheat_sheet.pdf)
+
+**[Open the Video 23 cheat sheet (PDF)](Video_23_The_Laser_cheat_sheet.pdf)**
+
+### Video 24. A magnetic field you never touch
+
+[![Cheat sheet for Video 24, A magnetic field you never touch](images/video_24_cheat_sheet.png)](Video_24_A_Magnetic_Field_You_Never_Touch_cheat_sheet.pdf)
+
+**[Open the Video 24 cheat sheet (PDF)](Video_24_A_Magnetic_Field_You_Never_Touch_cheat_sheet.pdf)**
+
+### Video 25. Resistance to nine digits
+
+[![Cheat sheet for Video 25, Resistance to nine digits](images/video_25_cheat_sheet.png)](Video_25_Resistance_to_Nine_Digits_cheat_sheet.pdf)
+
+**[Open the Video 25 cheat sheet (PDF)](Video_25_Resistance_to_Nine_Digits_cheat_sheet.pdf)**
+
+### Video 26. Superconductors: billions of electrons, one phase
+
+[![Cheat sheet for Video 26, Superconductors: billions of electrons, one phase](images/video_26_cheat_sheet.png)](Video_26_Superconductors_cheat_sheet.pdf)
+
+**[Open the Video 26 cheat sheet (PDF)](Video_26_Superconductors_cheat_sheet.pdf)**
+
+### Video 27. The Josephson junction: a phase you can wire up
+
+[![Cheat sheet for Video 27, The Josephson junction: a phase you can wire up](images/video_27_cheat_sheet.png)](Video_27_The_Josephson_Junction_cheat_sheet.pdf)
+
+**[Open the Video 27 cheat sheet (PDF)](Video_27_The_Josephson_Junction_cheat_sheet.pdf)**
+
+### Video 28. An atom made from a circuit
+
+[![Cheat sheet for Video 28, An atom made from a circuit](images/video_28_cheat_sheet.png)](Video_28_An_Atom_Made_from_a_Circuit_cheat_sheet.pdf)
+
+**[Open the Video 28 cheat sheet (PDF)](Video_28_An_Atom_Made_from_a_Circuit_cheat_sheet.pdf)**
+
+### Video 29. One qubit at work: gates, clocks and fading
+
+[![Cheat sheet for Video 29, One qubit at work: gates, clocks and fading](images/video_29_cheat_sheet.png)](Video_29_One_Qubit_at_Work_cheat_sheet.pdf)
+
+**[Open the Video 29 cheat sheet (PDF)](Video_29_One_Qubit_at_Work_cheat_sheet.pdf)**
+
+### Video 30. Two electrons in two boxes
+
+[![Cheat sheet for Video 30, Two electrons in two boxes](images/video_30_cheat_sheet.png)](Video_30_Two_Electrons_in_Two_Boxes_cheat_sheet.pdf)
+
+**[Open the Video 30 cheat sheet (PDF)](Video_30_Two_Electrons_in_Two_Boxes_cheat_sheet.pdf)**
+
+## Homework
+
+Pen-and-paper problems on the ideas of each video.
+
+| Video | Homework |
+| --- | --- |
+| 1. When an electron is a wave | [Homework 1 (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework.pdf) |
+| 2. Kets and bras: a state is an arrow | [Homework 2 (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) |
+| 3. What a measurement gives you | [Homework 3 (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) |
+| 4. The equation that moves the state | [Homework 4 (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) |
+
+## All 30 lectures
+
+| Part | Videos | The question it answers |
+| --- | --- | --- |
+| [A. Matter waves](#a-matter-waves) | 1–5 | What is the state of an electron, and what moves it? |
+| [B. Trapped electrons](#b-trapped-electrons) | 6–8 | Why does a trapped electron have only certain energies? |
+| [C. Tunneling](#c-tunneling) | 9–12 | How does an electron get through a wall that it can’t climb? |
+| [D. From two wells to a solid](#d-from-two-wells-to-a-solid) | 13–16 | How does a row of wells become a metal or an insulator? |
+| [E. Atoms and spin](#e-atoms-and-spin) | 17–20 | Why do atoms have colours, and why does matter take up space? |
+| [F. Light and matter](#f-light-and-matter) | 21–23 | How does light move an electron, and how does an electron make light? |
+| [G. The phase takes over](#g-the-phase-takes-over) | 24–27 | What can a phase do all by itself? |
+| [H. Qubits](#h-qubits) | 28–30 | How do you make a qubit, and put two of them to work? |
+
+### A. Matter waves
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 1 | **When an electron is a wave** <br> [Cheat sheet (PDF)](Video_01_When_an_Electron_Is_a_Wave_cheat_sheet.pdf) · [Homework (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework.pdf) | An electron travels as a wave, on both ways at once. It’s found as one dot. | Add, then square |
+| 2 | **Kets and bras: a state is an arrow** <br> [Cheat sheet (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_cheat_sheet.pdf) · [Homework (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) | “Both ways” is a sum of kets, not a mixture of two cases. | The odds of an answer: Born’s rule |
+| 3 | **What a measurement gives you** <br> [Cheat sheet (PDF)](Video_03_What_a_Measurement_Gives_You_cheat_sheet.pdf) · [Homework (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) | The readings are the eigenvalues, not the entries of the table. | The spectral theorem |
+| 4 | **The equation that moves the state** <br> [Cheat sheet (PDF)](Video_04_The_Equation_That_Moves_the_State_cheat_sheet.pdf) · [Homework (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) | One energy only turns its phase. Two energies together make things move. | Schrödinger’s equation |
+| 5 | **How an electron travels** <br> [Cheat sheet (PDF)](Video_05_How_an_Electron_Travels_cheat_sheet.pdf) | Momentum moves a state in space, as energy moves it in time. | The shift operator |
+
+### B. Trapped electrons
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 6 | **An electron in a box** <br> [Cheat sheet (PDF)](Video_06_An_Electron_in_a_Box_cheat_sheet.pdf) | The walls write the list: a whole number of half waves must fit. | Levels of a box with hard walls |
+| 7 | **Quantum dots: size sets the colour** <br> [Cheat sheet (PDF)](Video_07_Quantum_Dots_cheat_sheet.pdf) | A smaller dot squeezes its electron harder, so its light is bluer. | Energy of the light: the Brus formula |
+| 8 | **The spring that never rests** <br> [Cheat sheet (PDF)](Video_08_The_Spring_That_Never_Rests_cheat_sheet.pdf) | The levels have even steps, and the lowest one is half a step above the bottom. | Levels of a spring |
+
+### C. Tunneling
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 9 | **Through the wall** <br> [Cheat sheet (PDF)](Video_09_Through_the_Wall_cheat_sheet.pdf) | A wave doesn’t stop at a wall. It fades inside, and what is left goes on. | The chance to cross a thick wall |
+| 10 | **Feeling atoms with a current** <br> [Cheat sheet (PDF)](Video_10_Feeling_Atoms_with_a_Current_cheat_sheet.pdf) | The crossing is one bracket, and its square is a ruler for distances smaller than an atom. | The current as a ruler |
+| 11 | **A wall of any shape: uranium and flash memory** <br> [Cheat sheet (PDF)](Video_11_A_Wall_of_Any_Shape_cheat_sheet.pdf) | Cut a hill into thin layers, and the exponent becomes an area. | Through a wall of any shape (WKB) |
+| 12 | **Two walls let everything through** <br> [Cheat sheet (PDF)](Video_12_Two_Walls_Let_Everything_Through_cheat_sheet.pdf) | When all the echoes between two equal walls line up, everything gets through. | The shape of the peak |
+
+### D. From two wells to a solid
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 13 | **Two wells share an electron** <br> [Cheat sheet (PDF)](Video_13_Two_Wells_Share_an_Electron_cheat_sheet.pdf) | Two wells turn one level into two, one below and one above. | Two equal wells |
+| 14 | **Many wells make a band** <br> [Cheat sheet (PDF)](Video_14_Many_Wells_Make_a_Band_cheat_sheet.pdf) | A shift by one cell gives each state its label k, and the label gives the energy. | The band of a chain |
+| 15 | **A crystal changes the electron’s mass** <br> [Cheat sheet (PDF)](Video_15_A_Crystal_Changes_the_Electrons_Mass_cheat_sheet.pdf) | The bend of the band sets the mass, and a small gap makes a light electron. | Effective mass |
+| 16 | **Conductance comes in steps** <br> [Cheat sheet (PDF)](Video_16_Conductance_Comes_in_Steps_cheat_sheet.pdf) | Each wave that fits across a perfect wire carries the same current per volt. | Landauer’s conductance |
+
+### E. Atoms and spin
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 17 | **Why atoms have colours** <br> [Cheat sheet (PDF)](Video_17_Why_Atoms_Have_Colours_cheat_sheet.pdf) | Squeezing costs energy and the nucleus pulls. The balance sets the size of an atom. | Levels of hydrogen |
+| 18 | **Spin: an arrow with two answers** <br> [Cheat sheet (PDF)](Video_18_Spin_an_Arrow_with_Two_Answers_cheat_sheet.pdf) | The direction is in the question. The answers are always two. | The odds of “up” |
+| 19 | **Turning a spin: how MRI sees inside you** <br> [Cheat sheet (PDF)](Video_19_Turning_a_Spin_cheat_sheet.pdf) | A weak field that keeps time with a spin can turn it all the way over. | How fast a spin goes round |
+| 20 | **Why matter takes up space** <br> [Cheat sheet (PDF)](Video_20_Why_Matter_Takes_Up_Space_cheat_sheet.pdf) | Swap two electrons, and the state changes its sign. So no two of them share one state. | Two electrons, swapped |
+
+### F. Light and matter
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 21 | **A small push shifts the levels** <br> [Cheat sheet (PDF)](Video_21_A_Small_Push_Shifts_the_Levels_cheat_sheet.pdf) | Levels push each other apart, so the lowest one goes down whichever way you tilt. | The shifted level |
+| 22 | **How light moves an electron** <br> [Cheat sheet (PDF)](Video_22_How_Light_Moves_an_Electron_cheat_sheet.pdf) | A push in step adds up, and a crowd of final levels makes the jump one-way. | Fermi’s golden rule |
+| 23 | **The laser: photons that copy each other** <br> [Cheat sheet (PDF)](Video_23_The_Laser_cheat_sheet.pdf) | With n photons in a wave, an atom falls into it n + 1 times as often as in the dark. | Copies against chance |
+
+### G. The phase takes over
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 24 | **A magnetic field you never touch** <br> [Cheat sheet (PDF)](Video_24_A_Magnetic_Field_You_Never_Touch_cheat_sheet.pdf) | The flux between two ways turns one phase against the other, although no force acts. | The angle between the two ways |
+| 25 | **Resistance to nine digits** <br> [Cheat sheet (PDF)](Video_25_Resistance_to_Nine_Digits_cheat_sheet.pdf) | At the edges of a chip, electrons run in one-way lanes. The dirt keeps the steps flat. | The steps of the Hall resistance |
+| 26 | **Superconductors: billions of electrons, one phase** <br> [Cheat sheet (PDF)](Video_26_Superconductors_cheat_sheet.pdf) | All the pairs share one wave, and a twist of its phase is a current. | One wave for all the pairs |
+| 27 | **The Josephson junction: a phase you can wire up** <br> [Cheat sheet (PDF)](Video_27_The_Josephson_Junction_cheat_sheet.pdf) | The phase drives a current, and a voltage turns the phase. | Josephson’s equations |
+
+### H. Qubits
+
+| # | Lecture | Key idea | Headline equation |
+| --- | --- | --- | --- |
+| 28 | **An atom made from a circuit** <br> [Cheat sheet (PDF)](Video_28_An_Atom_Made_from_a_Circuit_cheat_sheet.pdf) | A junction bends the ladder of levels, so a push can stop at the first one. | The first step of the ladder |
+| 29 | **One qubit at work: gates, clocks and fading** <br> [Cheat sheet (PDF)](Video_29_One_Qubit_at_Work_cheat_sheet.pdf) | Two short pulses with a wait between them are two slits in time. | Ramsey’s stripes |
+| 30 | **Two electrons in two boxes** <br> [Cheat sheet (PDF)](Video_30_Two_Electrons_in_Two_Boxes_cheat_sheet.pdf) | Stop a swap halfway, and the two electrons share one state. | The exchange energy |
+
+The videos are on their way to YouTube, and each one gets its link here.
+
+## Textbook
+
+The main textbook beside the course is A. F. J. Levi, *Applied Quantum Mechanics* (Cambridge University Press). The course has its own order, and the explanations and animations are its own.
