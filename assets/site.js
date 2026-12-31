@@ -105,7 +105,7 @@ for (const el of document.querySelectorAll('.tex')) {
     canvas.width = W * dpr; canvas.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const wide = innerWidth > 820, edge = wide ? Math.max(W * .05, (W - 1240) / 2) : 18;
     strip = wide ? Math.min(92, W * .07) : 46;
-    screen = W - edge - strip; wall = wide ? Math.max(W * .5, 560) : W * .2;
+    screen = W - edge - strip; wall = wide ? Math.max(W * .5, edge + 548) : W * .2;
     L = screen - wall; lam = Math.max(15, L / 21); slit = lam * 1.25; thick = Math.max(6, lam * .3); cy = H / 2;
     film.width = strip * dpr; film.height = H * dpr; f2.setTransform(dpr, 0, 0, dpr, 0, 0);
     // The picture fades out before it reaches the text
