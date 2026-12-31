@@ -201,14 +201,14 @@ The key equations of a video, the symbols with their units, and numbers worth re
 
 ## Homework
 
-Pen-and-paper problems on the ideas of each video.
+Pen-and-paper problems on the ideas of each video, with worked solutions in a separate file. Try the problems first.
 
-| Video | Homework |
-| --- | --- |
-| 1. When an electron is a wave | [Homework 1 (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework.pdf) |
-| 2. Kets and bras: a state is an arrow | [Homework 2 (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) |
-| 3. What a measurement gives you | [Homework 3 (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) |
-| 4. The equation that moves the state | [Homework 4 (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) |
+| Video | Homework | Solutions |
+| --- | --- | --- |
+| 1. When an electron is a wave | [Homework 1 (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework.pdf) | [Solutions 1 (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework_solutions.pdf) |
+| 2. Kets and bras: a state is an arrow | [Homework 2 (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) | [Solutions 2 (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework_solutions.pdf) |
+| 3. What a measurement gives you | [Homework 3 (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) | [Solutions 3 (PDF)](Video_03_What_a_Measurement_Gives_You_homework_solutions.pdf) |
+| 4. The equation that moves the state | [Homework 4 (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) | [Solutions 4 (PDF)](Video_04_The_Equation_That_Moves_the_State_homework_solutions.pdf) |
 
 ## All 30 lectures
 
@@ -227,10 +227,10 @@ Pen-and-paper problems on the ideas of each video.
 
 | # | Lecture | Key idea | Headline equation |
 | --- | --- | --- | --- |
-| 1 | **When an electron is a wave** <br> [Cheat sheet (PDF)](Video_01_When_an_Electron_Is_a_Wave_cheat_sheet.pdf) · [Homework (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework.pdf) | An electron travels as a wave, on both ways at once. It’s found as one dot. | Add, then square |
-| 2 | **Kets and bras: a state is an arrow** <br> [Cheat sheet (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_cheat_sheet.pdf) · [Homework (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) | “Both ways” is a sum of kets, not a mixture of two cases. | The odds of an answer: Born’s rule |
-| 3 | **What a measurement gives you** <br> [Cheat sheet (PDF)](Video_03_What_a_Measurement_Gives_You_cheat_sheet.pdf) · [Homework (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) | The readings are the eigenvalues, not the entries of the table. | The spectral theorem |
-| 4 | **The equation that moves the state** <br> [Cheat sheet (PDF)](Video_04_The_Equation_That_Moves_the_State_cheat_sheet.pdf) · [Homework (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) | One energy only turns its phase. Two energies together make things move. | Schrödinger’s equation |
+| 1 | **When an electron is a wave** <br> [Cheat sheet (PDF)](Video_01_When_an_Electron_Is_a_Wave_cheat_sheet.pdf) · [Homework (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework.pdf) · [Solutions (PDF)](Video_01_When_an_Electron_Is_a_Wave_homework_solutions.pdf) | An electron travels as a wave, on both ways at once. It’s found as one dot. | Add, then square |
+| 2 | **Kets and bras: a state is an arrow** <br> [Cheat sheet (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_cheat_sheet.pdf) · [Homework (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) · [Solutions (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework_solutions.pdf) | “Both ways” is a sum of kets, not a mixture of two cases. | The odds of an answer: Born’s rule |
+| 3 | **What a measurement gives you** <br> [Cheat sheet (PDF)](Video_03_What_a_Measurement_Gives_You_cheat_sheet.pdf) · [Homework (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) · [Solutions (PDF)](Video_03_What_a_Measurement_Gives_You_homework_solutions.pdf) | The readings are the eigenvalues, not the entries of the table. | The spectral theorem |
+| 4 | **The equation that moves the state** <br> [Cheat sheet (PDF)](Video_04_The_Equation_That_Moves_the_State_cheat_sheet.pdf) · [Homework (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) · [Solutions (PDF)](Video_04_The_Equation_That_Moves_the_State_homework_solutions.pdf) | One energy only turns its phase. Two energies together make things move. | Schrödinger’s equation |
 | 5 | **How an electron travels** <br> [Cheat sheet (PDF)](Video_05_How_an_Electron_Travels_cheat_sheet.pdf) | Momentum moves a state in space, as energy moves it in time. | The shift operator |
 
 ### B. Trapped electrons

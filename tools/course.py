@@ -4,7 +4,7 @@ youtube   the video's id on YouTube (the part after "watch?v="). None shows "Com
 homework  one line about the problems. The section shows a set as soon as its PDF lies in the top folder.
 """
 PLAYLIST = None              # the id of the YouTube playlist, once it exists
-SHOW_SOLUTIONS = False       # True adds a button for every *_homework_solutions.pdf in the top folder
+SHOW_SOLUTIONS = True        # shows a button for every *_homework_solutions.pdf in the top folder (Professor Nano, 31 Dec 2026)
 LABS = []                    # dicts with file, image, alt, title, lectures (a list of numbers), text
 
 PARTS = [
