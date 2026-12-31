@@ -78,18 +78,22 @@ const LabKit = (() => {
       html('task-name', `<small>Task ${j + 1} of ${tasks.length}</small> ${li.querySelector('h3').innerHTML}`); html('task-q', li.querySelector('.q').innerHTML);
       html('task-a', `<p>${li.querySelector('.a').innerHTML}</p><p class="from">${li.querySelector('.from').innerHTML}</p>`);
       const rest = $('task-a').querySelector('.more'), show = document.createElement('button');
-      if (rest) { show.type = 'button'; show.className = 'read-on'; show.textContent = 'Read on'; rest.hidden = true; rest.before(show); show.addEventListener('click', () => { rest.hidden = false; show.remove(); }); }     // the picture stays in view until more is asked for
+      if (rest) { show.type = 'button'; show.className = 'read-on'; show.textContent = 'Read on'; rest.hidden = true; rest.before(show); show.addEventListener('click', () => { rest.hidden = false; show.remove(); reveal(); }); }     // the picture stays in view until more is asked for
       html('task-guess', guess.split('|').map((x, k) => `<button type="button" aria-pressed="false"${k === +right ? ' data-right' : ''}>${x}</button>`).join(''));
       $('task-prev').disabled = !j; $('task-next').disabled = j === tasks.length - 1; answer(false);
     };
-    const begin = () => { ready = task; $('task').classList.add('set-up'); setUp(JSON.parse(tasks[task].dataset.task)); };
+    const begin = () => { ready = task; $('task').classList.add('set-up'); setUp(JSON.parse(tasks[task].dataset.task)); show(); };
+    const show = () => { (matchMedia('(max-width: 680px)').matches && $('picture') || $('bench')).scrollIntoView({ behavior: 'instant' }); reveal(); };
+    const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => { // the graph may be hidden behind the task. Then move up, but keep the picture, unless the graph has the answer
+      const at = id => $(id).getBoundingClientRect(), over = at('curve').bottom + 6 - $('task').parentNode.getBoundingClientRect().top, room = 'graph' in tasks[task].dataset ? over : at('picture').top - 4; if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: 'instant' });
+    }));
     $('task-set').addEventListener('click', begin);
     $('task-guess').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const again = b.getAttribute('aria-pressed') === 'true'; for (const x of $('task-guess').children) x.setAttribute('aria-pressed', x === b && !again); if (again) return $('task-a').hidden || answer(true); if (ready !== task) begin(); if (!$('task-a').hidden) answer(true); });
-    $('task-check').addEventListener('click', () => answer($('task-a').hidden));
+    $('task-check').addEventListener('click', () => { answer($('task-a').hidden); if (!$('task-a').hidden) reveal(); });
     $('task-prev').addEventListener('click', () => showTask(task - 1));
     $('task-next').addEventListener('click', () => showTask(task + 1));
     $('task-fold').addEventListener('click', () => fold(!$('task').classList.contains('shut')));
-    tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); $('bench').scrollIntoView(); }));
+    tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); }));
     showTask(0); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
   }
 
