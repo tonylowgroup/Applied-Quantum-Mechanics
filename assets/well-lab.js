@@ -1,6 +1,6 @@
 // Lab 1: the page. The engine solves the well; here are the settings, the picture, the graphs and the equations to compare with.
 (() => {
-  const { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, sheet, stroke, area, dot, arrow, say, ticks, drag } = LabKit, W = WellEngine;
+  const { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, sheet, stroke, area, dot, arrow, say, ticks, drag, axes } = LabKit, W = WellEngine;
   const start = { exp: 'fit', L: 10, V0: 0, mb: 0.067, E: 20, at: 0, dep: -70, F: 0, aim: 2, hw: 168.4, F0: 0.1, T: 1, S: 0 };
   const s = { ...start }, still = matchMedia('(prefers-reduced-motion: reduce)');
   const NAMES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'], LEVEL = [INK.blue, INK.violet, INK.soft];
@@ -210,12 +210,6 @@
   }
 
   // ---------- The graph
-  function axes(p, [a, b], [lo, hi], { xs, ys, xname, yname, xshow = v => plain(v), yshow = v => plain(v) }) {
-    const { g, w, h, small } = p, x0 = small ? 46 : 58, x1 = w - 14, y0 = h - 24, y1 = 24, X = v => x0 + (x1 - x0) * (v - a) / (b - a), Y = v => y0 - (y0 - y1) * (v - lo) / (hi - lo);
-    for (const v of ys) { stroke(g, v ? INK.rule : '#6d717b', v ? 1 : 1.4, [[x0, Y(v)], [x1, Y(v)]]); say(g, yshow(v), x0 - 8, Y(v) + 5, { color: INK.soft, size: 13, align: 'right', weight: 500 }); }
-    let edge = -99; const wide = say(g, xname, x1, h - 6, { color: INK.soft, size: 13, align: 'right', weight: 500 }); for (const v of xs) { const x = X(v), t = xshow(v); if (x - edge < 30 || x > x1 - wide - 16) continue; stroke(g, '#6d717b', 1, [[x, y0], [x, y0 + 4]]); say(g, t, x, h - 6, { color: INK.soft, size: 13, align: 'center', weight: 500 }); edge = x; }
-    say(g, yname, x0 - 8 > 0 ? 4 : 0, 13, { color: INK.soft, size: 13, weight: 500 }); return { ...p, X, Y, x0, x1, y0, y1 };
-  }
   const visited = f => { const out = []; for (let j = 0; j <= 160; j++) if (whole || seen.has(j)) out.push([unbox(j), j]); return out.map(([x, j]) => [x, f(x, j), j]); };
   function trace(p, points, color) { let row = []; const flush = () => { if (row.length > 1) stroke(p.g, color, 2.6, row); else if (row.length) dot(p.g, ...row[0], 3.2, color); row = []; }; let was = -9; for (const [x, y, j] of points) { if (j !== was + 1) flush(); if (Number.isFinite(y)) row.push([p.X(x), p.Y(y)]); was = j; } flush(); }
   const signed = (most, n = 4) => { const t = ticks(-most, most, n); return t; };
@@ -331,22 +325,7 @@
     }
     return { out, ...tell };
   }
-  const drawn = []; // what stands on the sheet now, so that only what changes is set again
-  function writeEquations() {
-    const { out, say: said, small } = equations(), ol = $('equations'); put($('eq-say'), said); put($('eq-small'), small);
-    while (ol.children.length > out.length) ol.lastChild.remove();
-    out.forEach((eq, i) => {
-      let li = ol.children[i]; if (!li) { li = document.createElement('li'); ol.append(li); }
-      li.className = eq.star ? 'star' : ''; const head = `${eq.name}${eq.star ? ' ★' : ''} <small>(${eq.num})</small>`; if (!li.firstChild) li.append(document.createElement('h3')); if (li.dataset.head !== head) { li.dataset.head = head; li.firstChild.innerHTML = head; }
-      while (li.children.length > eq.lines.length + 1) li.lastChild.remove();
-      eq.lines.forEach((l, k) => {
-        let ln = li.children[k + 1]; if (!ln) { ln = document.createElement('div'); ln.className = 'ln'; ln.innerHTML = '<div class="tex"></div><output class="res"></output><output class="chip"></output><div class="how"></div>'; li.append(ln); }
-        const [t, res, chip, how] = ln.children; if (ln.dataset.code !== l.code) { ln.dataset.code = l.code; ln.classList.remove('wide'); tex(t, l.code); }
-        put(res, l.res); put(chip, l.got === null ? l.wait || 'not yet' : l.got); chip.className = 'chip' + (l.got === null ? ' none' : l.same ? ' same' : l.ok ? ' ok' : ''); put(how, l.how || ''); how.hidden = !l.how;
-        if (!ln.classList.contains('wide') && t.scrollWidth > t.clientWidth + 1) ln.classList.add('wide');
-      });
-    });
-  }
+  const writeEquations = () => LabKit.writeSheet(equations());
 
   // ---------- The loop
   function draw() {

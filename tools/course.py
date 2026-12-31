@@ -10,6 +10,10 @@ LABS = [                     # one dict per lab; its page lies in labs/, its pic
          heading='A lab in your browser', alt='a well with a tilted floor, its three lowest levels, and the shift of level one against the field',
          text='Lab 1, the ten-nanometre well: hold one electron in a layer of gallium arsenide. Find its levels, move them with one layer of atoms or a voltage, and lift the electron with light. Fourteen short tasks ask for your prediction first.',
          readme='Find the levels of one electron in ten nanometres of gallium arsenide, move them with one layer of atoms or a voltage, and lift the electron with light.'),
+    dict(n=2, file='one-slit-then-both.html', image='lab_02_one_slit_then_both.png', name='One slit, then both', lectures=[1, 24],
+         heading='One electron at a time', alt='a wall with two slits, stripes made of single dots, and the number of electrons at each place',
+         text='Lab 2, one slit, then both: count the electrons at one place, open the second slit, and nobody comes. Then try to catch the way that each one took, and move the stripes with a field that no electron ever touches. Fifteen short tasks ask for your prediction first.',
+         readme='Count single electrons behind two slits, try to catch their way, and move the stripes with a field that they never touch.'),
 ]
 
 PARTS = [

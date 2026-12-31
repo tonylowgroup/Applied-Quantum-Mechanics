@@ -30,7 +30,7 @@ nav.wide{position:static;padding-inline:var(--side)}
 .view{display:grid;gap:4px}
 .lab canvas{display:block;width:100%;touch-action:pan-y}
 #space{height:clamp(236px,calc(56vh - 206px),430px);user-select:none;-webkit-user-select:none}
-.lab[data-exp=fit] #space{cursor:ns-resize}.lab[data-exp=layer] #space{cursor:ew-resize}
+.lab[data-exp=fit] #space{cursor:ns-resize}:is(.lab[data-exp=layer],.slits) #space,.slits #curve{cursor:ew-resize}
 #curve{height:clamp(140px,19vh,240px)}
 #chain{height:136px}
 .under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 16px;min-height:32px}
@@ -45,7 +45,7 @@ nav.wide{position:static;padding-inline:var(--side)}
 .quick button[aria-pressed=true]{background:#1f2f30;border-color:var(--teal);color:var(--teal)}
 .keys{display:flex;flex-wrap:wrap;gap:0 16px}
 .keys button{min-height:32px;padding:0;gap:6px;border:0;background:none;font-size:15px;font-weight:500;text-decoration:underline;text-decoration-color:#777b85;text-underline-offset:.25em}
-.keys button::before{content:"";width:16px;border-top:2.5px dashed var(--orange)}
+.keys button::before{content:"";width:16px;border-top:2.5px var(--dash,dashed) var(--key,var(--orange))}
 .keys button[aria-pressed=true]{color:var(--ink)}
 .keys button[aria-pressed=false]{color:#8b8f99}
 .keys button[aria-pressed=false]::before{opacity:.4}
