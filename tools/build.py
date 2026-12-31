@@ -15,7 +15,7 @@ e = lambda s: escape(s, quote=True)
 has = lambda n, kind: (ROOT / f"{L[n]['file']}_{kind}.pdf").exists() and (kind != 'homework_solutions' or SHOW_SOLUTIONS)
 pdf = lambda n, kind: f"{L[n]['file']}_{kind}.pdf"
 watch = lambda n: f"https://www.youtube.com/watch?v={L[n]['youtube']}" if L[n]['youtube'] else None
-labs_of = lambda n: [(i, b) for i, b in enumerate(LABS, 1) if n in b['lectures']]
+labs_of = lambda n: [b for b in LABS if n in b['lectures']]
 online = [n for n in L if L[n]['youtube']]
 sets = [n for n in L if has(n, 'homework')]
 solved = [n for n in L if has(n, 'homework_solutions')]
@@ -29,7 +29,7 @@ def numbers(ns):
     for n in ns:
         if runs and n == runs[-1][1] + 1: runs[-1][1] = n
         else: runs.append([n, n])
-    s = [str(a) if a == b else f'{a} and {b}' if b == a + 1 else f'{a} to {b}' for a, b in runs]
+    s = [x for a, b in runs for x in ([str(a), str(b)] if b == a + 1 else [str(a) if a == b else f'{a} to {b}'])]
     return s[0] if len(s) == 1 else ', '.join(s[:-1]) + ' and ' + s[-1]
 
 
@@ -68,32 +68,33 @@ def line(n):
     a.append(f'<a href="{pdf(n, "cheat_sheet")}">Cheat sheet (PDF)</a>')
     if n in sets: a.append(f'<a href="{pdf(n, "homework")}" download>Homework (PDF)</a>')
     if n in solved: a.append(f'<a href="{pdf(n, "homework_solutions")}" download>Solutions (PDF)</a>')
-    a += [f'<a href="labs/{b["file"]}">Lab {i}</a>' for i, b in labs_of(n)]
+    a += [f'<a href="labs/{b["file"]}">Lab {b["n"]}</a>' for b in labs_of(n)]
     return (f'        <li id="lecture-{n}">\n          <b class="num">{n}</b>\n          <div><h4>{e(d["name"])}</h4>\n            <p>{e(d["idea"])}</p>\n'
             f'            <p class="links">{" ".join(a)}</p></div>\n          <figure><div class="tex" data-tex="{e(d["tex"])}"></div><figcaption>{e(d["cap"])}</figcaption></figure>\n        </li>')
 
 
 def part(p):
     k, name, a, b, q = p
-    labs = [(i, x) for i, x in enumerate(LABS, 1) if any(a <= n <= b for n in x['lectures'])]
-    lab = '<p>' + '<br>'.join(f'<a href="labs/{x["file"]}">Lab {i}: {e(x["title"])}</a>' for i, x in labs) + '</p>' if labs else ''
-    return (f'    <section class="part" id="part-{k.lower()}">\n      <header><h3>{k}. {e(name)}</h3><p>{e(q)}</p>{lab}</header>\n      <ol start="{a}">\n'
+    return (f'    <section class="part" id="part-{k.lower()}">\n      <header><h3>{k}. {e(name)}</h3><p>{e(q)}</p></header>\n      <ol start="{a}">\n'
             + '\n'.join(line(n) for n in range(a, b + 1)) + '\n      </ol>\n    </section>')
 
 
 def labs_section():
-    if not LABS: return ''
-    c = '\n'.join(f'      <a class="lab-card" href="labs/{b["file"]}"><img src="images/{b["image"]}" width="1280" height="720" loading="lazy" alt="Lab {i}: {e(b["alt"])}"><b>Lab {i}: {e(b["title"])}</b>'
-                  f'<small>Lecture{"s" if len(b["lectures"]) > 1 else ""} {numbers(b["lectures"])}</small><span>{e(b["text"])}</span></a>' for i, b in enumerate(LABS, 1))
-    return f'''
-  <section class="band" id="labs">
-    <h2>Labs</h2>
-    <p>Set the values yourself, watch what happens, and compare it with the equations. The labs run in your browser, with nothing to install.</p>
-    <div class="lab-cards">
-{c}
-    </div>
+    """One row per lab. The labs' own pages, and the list labs/index.html, are written by hand."""
+    out = ''
+    for i, b in enumerate(LABS):
+        lectures = [f'<a href="#lecture-{n}">{n}</a>' for n in b['lectures']]
+        lectures = f'lecture{"s" if len(lectures) > 1 else ""} ' + (', '.join(lectures[:-1]) + ' and ' if len(lectures) > 1 else '') + lectures[-1]
+        out += f'''
+  <section class="lab-home band" id="{f'lab-{b["n"]}' if i else 'labs'}">
+    <a href="labs/{b["file"]}"><img src="images/{b["image"]}" width="1280" height="720" loading="lazy" alt="Lab {b["n"]}: {e(b["alt"])}"></a>
+    <div><h2>{e(b["heading"])}</h2>
+    <p>{e(b["text"])}</p>
+    <p>It goes with {lectures}, and there is nothing to install.</p>
+    <p class="go"><a class="btn" href="labs/{b["file"]}">Open lab {b["n"]}</a></p></div>
   </section>
 '''
+    return out
 
 
 if len(online) == 30:
@@ -104,7 +105,7 @@ else:
     intro = 'The videos are on their way to YouTube, and each one gets its link here. The cheat sheets are ready now.'
 start = f'<a class="btn" href="{watch(1)}">Watch lecture 1</a><a class="btn line" href="#lectures">See all 30 lectures</a><a class="btn line" href="#cheat-sheets">Get the cheat sheets</a>' if watch(1) else \
         '<a class="btn" href="#videos">See what’s coming</a><a class="btn line" href="#lectures">All 30 lectures</a><a class="btn line" href="#cheat-sheets">Get the cheat sheets</a>'
-menu = '<a href="#cheat-sheets">Cheat sheets</a><a href="#lectures">Lectures</a>' + ('<a href="#labs">Labs</a>' if LABS else '<a href="#homework">Homework</a>' if sets else '')
+menu = '<a href="#cheat-sheets">Cheat sheets</a><a href="#lectures">Lectures</a>' + ('<a href="#homework">Homework</a>' if sets else '') + ('<a href="labs/">Labs</a>' if LABS else '')
 hw = ''
 if sets:
     rest = '' if len(sets) == 30 else ' The sets for the other lectures are added as they are finished.'
@@ -170,7 +171,7 @@ page = f'''<!DOCTYPE html>
 {chr(10).join(card(n) for n in L)}
     </div>
   </section>
-{labs_section()}
+
   <section class="sheets band" id="cheat-sheets">
     <h2>One page per lecture</h2>
     <p>Each cheat sheet holds the key equations, the symbols with their units, and numbers worth remembering. A star marks the one equation to keep. The sheet of lecture 5 has a second page with the ten tools that the whole course works with.</p>
@@ -178,7 +179,7 @@ page = f'''<!DOCTYPE html>
 {chr(10).join(sheet(n) for n in L)}
     </div>
   </section>
-{hw}
+{hw}{labs_section()}
   <section class="rules band">
     <div><h2>Four lines, no longer just symbols</h2>
     <p>Part A builds these, one picture at a time. Everything after it puts them to work.</p></div>
@@ -216,7 +217,6 @@ def md_links(n):
     a.append(f'[Cheat sheet (PDF)]({pdf(n, "cheat_sheet")})')
     if n in sets: a.append(f'[Homework (PDF)]({pdf(n, "homework")})')
     if n in solved: a.append(f'[Solutions (PDF)]({pdf(n, "homework_solutions")})')
-    a += [f'[Lab {i}]({SITE}labs/{b["file"]})' for i, b in labs_of(n)]
     return ' · '.join(a)
 
 
@@ -235,7 +235,7 @@ $$
 - **What you see:** animated waves, computed from Schrödinger's equation, in SI units throughout.
 - **What you take away:** a cheat sheet for each video, free to download here.
 
-**[Course website]({SITE})** · [Cheat sheets](#cheat-sheets){" · [Homework](#homework)" if sets else ""} · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
+**[Course website]({SITE})** · [Cheat sheets](#cheat-sheets){" · [Homework](#homework)" if sets else ""}{" · [Labs](#labs)" if LABS else ""} · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
 
 ## Cheat sheets
 
@@ -248,14 +248,13 @@ for n, d in L.items():
 
 **[Open the Video {n} cheat sheet (PDF)]({pdf(n, "cheat_sheet")})**
 ''')
-if LABS:
-    r.append('## Labs\n\nSet the values yourself, watch what happens, and compare it with the equations. The labs run in your browser, with nothing to install.\n')
-    for i, b in enumerate(LABS, 1):
-        r.append(f'[![Lab {i}: {b["alt"]}](images/{b["image"]})]({SITE}labs/{b["file"]})\n\n**[Open Lab {i}: {b["title"]}]({SITE}labs/{b["file"]})**\n')
 if sets:
     r.append(f'## Homework\n\nPen-and-paper problems on the ideas of each video{", with worked solutions in a separate file. Try the problems first" if solved else ""}.\n')
     r.append('\n'.join(['| Video | Homework |' + (' Solutions |' if solved else ''), '| --- | --- |' + (' --- |' if solved else '')]
                        + [f'| {n}. {L[n]["name"]} | [Homework {n} (PDF)]({pdf(n, "homework")}) |' + ((f' [Solutions {n} (PDF)]({pdf(n, "homework_solutions")}) |' if n in solved else ' |') if solved else '') for n in sets]) + '\n')
+if LABS:
+    r.append('## Labs\n\nInteractive labs that run in the browser, with nothing to install. Each one starts from an example of the lectures.\n')
+    r.append('\n'.join(f'- **[Lab {b["n"]}: {b["name"]}]({SITE}labs/{b["file"]})**, for video{"s" if len(b["lectures"]) > 1 else ""} {numbers(b["lectures"])}. {b["readme"]}' for b in LABS) + '\n')
 r.append('## All 30 lectures\n\n' + '\n'.join(['| Part | Videos | The question it answers |', '| --- | --- | --- |'] + [f'| [{k}. {name}](#{anchor(k + ". " + name)}) | {a}–{b} | {q} |' for k, name, a, b, q in PARTS]) + '\n')
 for k, name, a, b, q in PARTS:
     r.append(f'### {k}. {name}\n\n' + '\n'.join(['| # | Lecture | Key idea | Headline equation |', '| --- | --- | --- | --- |']
