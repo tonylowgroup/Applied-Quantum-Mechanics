@@ -90,7 +90,7 @@ const LabKit = (() => {
     $('task-next').addEventListener('click', () => showTask(task + 1));
     $('task-fold').addEventListener('click', () => fold(!$('task').classList.contains('shut')));
     tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); $('bench').scrollIntoView(); }));
-    showTask(0); if (matchMedia('(max-width: 680px)').matches) fold(true);
+    showTask(0); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
   }
 
   return { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, drag, taskBar };
