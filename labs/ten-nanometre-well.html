@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab 4: The ten-nanometre well</title>
+<meta name="claude:search" content="Interactive lab on a quantum well, part of the Applied Quantum Mechanics lecture course. Students find the levels of one electron in ten nanometres of gallium arsenide, lower the walls, put one layer of indium atoms into the well, tilt its floor with a voltage, and lift the electron with light. The lab solves Schrödinger's equation step by step and compares the results with the equations of lectures 6, 21 and 22.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hold one electron in ten nanometres of gallium arsenide. Find its levels, move them with one layer of atoms or a voltage, and lift the electron with light.">
+<meta name="theme-color" content="#191a1d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lab 4: The ten-nanometre well">
+<meta property="og:description" content="Find the levels of one electron in a chip, move them, and lift the electron with light.">
+<meta property="og:url" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/ten-nanometre-well.html">
+<meta property="og:image" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/images/lab_04_ten_nanometre_well.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a9eff'/%3E%3Cpath d='M9 7v18M15 7l8 9-8 9' stroke='%23191a1d' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/labs.css">
+</head>
+<body>
+<nav class="band wide">
+  <a class="brand" href="../">Applied Quantum Mechanics</a>
+  <span><a href="../#cheat-sheets">Cheat sheets</a><a href="../#lectures">Lectures</a><a href="../#homework">Homework</a><a href="./" aria-current="true">Labs</a></span>
+</nav>
+
+<main>
+  <div class="lab" id="lab" data-exp="fit">
+    <header>
+      <h1>Lab 4: The ten-nanometre well</h1>
+      <p>One electron in ten nanometres of gallium arsenide. <a href="../#lecture-6">Lecture 6</a> grows this well, <a href="../#lecture-21">lecture 21</a> tilts its floor, and <a href="../#lecture-22">lecture 22</a> shines light on it. Here, you do all three.</p>
+    </header>
+
+    <div class="bench" id="bench">
+      <div class="main-side">
+        <div class="shapes" role="group" aria-label="Experiment">
+          <button type="button" data-exp="fit" aria-pressed="true"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M5 3v22M35 3v22" stroke-width="3"/><path d="M5 15C10 3 15 3 20 15s10 12 15 0"/></svg><span>Find a level</span></button>
+          <button type="button" data-exp="layer" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M5 3v16h12v6h5v-6h13V3" stroke-width="2.6"/></svg><span>One layer of atoms</span></button>
+          <button type="button" data-exp="tilt" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M5 3v22L35 14V3" stroke-width="2.6"/></svg><span>Tilt the floor</span></button>
+          <button type="button" data-exp="light" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M22 22h15M22 7h15" stroke-width="2.6"/><path d="M2 14c2-7 4-7 6 0s4 7 6 0 3-6 5-1"/><path d="M30 19v-8M27 14l3-3 3 3"/></svg><span>Shine light on it</span></button>
+        </div>
+
+        <div class="board">
+          <figure class="view" id="picture">
+            <canvas id="space" role="img" aria-label="The well: its walls, its floor, the levels, and the wave of the electron"></canvas>
+            <div class="under">
+              <p class="note" id="space-note" aria-live="polite"></p>
+              <div class="quick" role="group" aria-label="What the picture shows" data-in="layer tilt"><span>Show</span> <button type="button" data-see="chance">the chances</button> <button type="button" data-see="wave">the waves</button></div>
+            </div>
+          </figure>
+          <figure class="view of-graph">
+            <figcaption><h2 id="graph-name">Graph</h2>
+              <span class="quick" role="group" aria-label="What the graph shows" data-in="layer"><button type="button" data-tab="1">level one</button> <button type="button" data-tab="2">level two</button> <button type="button" data-tab="3">level three</button> <button type="button" data-tab="gap">the light</button></span>
+              <span class="quick" role="group" aria-label="What the graph shows" data-in="tilt"><button type="button" data-tab="1">level one</button> <button type="button" data-tab="2">level two</button> <button type="button" data-tab="place">average place</button></span>
+              <span class="quick" role="group" aria-label="What the graph shows" data-in="light"><button type="button" data-tab="time">against time</button> <button type="button" data-tab="colour">against the colour</button></span>
+              <span class="keys" data-in="layer tilt light"><button type="button" id="key-eq" aria-pressed="false">the equation</button></span>
+              <button type="button" class="hear" id="all" data-in="fit layer tilt">Whole curve</button>
+            </figcaption>
+            <canvas id="curve" role="img" aria-label="Graph for this experiment"></canvas>
+          </figure>
+          <div class="set">
+            <section>
+              <h2><span data-in="fit">Try an energy</span><span data-in="layer">The layer</span><span data-in="tilt">The voltage</span><span data-in="light">The light</span></h2>
+              <div class="knobs">
+                <div data-in="fit"><label for="E">Energy</label><i class="tex" data-tex="E"></i><input id="E" inputmode="decimal" autocomplete="off"><em>meV</em><input type="range" id="E-r" aria-label="Energy, in meV"></div>
+                <div data-in="layer"><label for="at">Place</label><i class="tex" data-tex="x"></i><input id="at" inputmode="text" autocomplete="off"><em>nm</em><input type="range" id="at-r" aria-label="Place of the layer, in nm from the middle"></div>
+                <div data-in="layer"><label for="dep">Its floor</label><i class="tex" data-tex="H'"></i><input id="dep" inputmode="text" autocomplete="off"><em>meV</em><input type="range" id="dep-r" aria-label="How much the floor in this layer is higher or lower, in meV"></div>
+                <div data-in="tilt"><label for="F">Field</label><i class="tex" data-tex="\mathcal E"></i><input id="F" inputmode="text" autocomplete="off"><em>mV/nm</em><input type="range" id="F-r" aria-label="Field, in mV on each nm"></div>
+                <div data-in="light"><label for="hw">One photon</label><i class="tex" data-tex="\hbar\omega"></i><input id="hw" inputmode="decimal" autocomplete="off"><em>meV</em><input type="range" id="hw-r" aria-label="Energy of one photon, in meV"></div>
+                <div data-in="light"><label for="F0">Field of the light</label><i class="tex" data-tex="\mathcal E_0"></i><input id="F0" inputmode="decimal" autocomplete="off"><em>mV/nm</em><input type="range" id="F0-r" aria-label="Field of the light at its highest, in mV on each nm"></div>
+                <div data-in="light"><label for="T">Shake for</label><i class="tex" data-tex="t"></i><input id="T" inputmode="decimal" autocomplete="off"><em>ps</em><input type="range" id="T-r" aria-label="How long the light shines, in ps"></div>
+              </div>
+              <div class="quick" data-in="fit" role="group" aria-label="Walls"><span>Walls</span> <button type="button" data-V0="0">perfect</button> <button type="button" data-V0="300">0.3 eV</button> <button type="button" data-V0="20">20 meV</button></div>
+              <div class="quick" data-in="layer" role="group" aria-label="What the layer is made of"><button type="button" data-dep="0">Plain</button> <button type="button" data-dep="-70">Indium</button> <button type="button" data-dep="70">Aluminium</button></div>
+              <div class="quick" data-in="tilt" role="group" aria-label="Field"><button type="button" data-F="-10">−10</button> <button type="button" data-F="0">0</button> <button type="button" data-F="10">10</button> <button type="button" data-F="20">20</button> <span>mV on each nm</span></div>
+              <div class="quick" data-in="light" role="group" aria-label="Energy of a photon"><span>In step with</span> <button type="button" data-aim="2">level two</button> <button type="button" data-aim="3">level three</button> <button type="button" data-aim="off">4.1 too much</button></div>
+              <div class="quick" data-in="light" role="group" aria-label="Steady voltage"><span>Floor</span> <button type="button" data-S="0">flat</button> <button type="button" data-S="10">tilted by 10 mV/nm</button></div>
+            </section>
+            <figure class="view" data-in="light">
+              <figcaption><h2>The pieces, tip to tail</h2></figcaption>
+              <canvas id="chain" role="img" aria-label="The small pieces that the push adds to the upper level, one after the other, as a chain of arrows"></canvas>
+            </figure>
+            <section>
+              <h2>What the lab reads</h2>
+              <table class="reads" id="reads"><tbody></tbody></table>
+            </section>
+            <details id="of-well">
+              <summary>The well itself</summary>
+              <div class="knobs">
+                <div><label for="L">Width</label><i class="tex" data-tex="L"></i><input id="L" inputmode="decimal" autocomplete="off"><em>nm</em><input type="range" id="L-r" aria-label="Width of the well, in nm"></div>
+              </div>
+              <div class="quick" data-in="layer tilt light" role="group" aria-label="Walls"><span>Walls</span> <button type="button" data-V0="0">perfect</button> <button type="button" data-V0="300">0.3 eV</button></div>
+              <div class="quick" id="of-mass" role="group" aria-label="Mass of the electron in the walls"><span>Mass in the walls</span> <button type="button" data-mb="0.067">0.067 m</button> <button type="button" data-mb="0.092">0.092 m</button></div>
+              <div class="quick"><button type="button" id="book">The lecture’s well</button></div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <section class="paper-sheet" aria-labelledby="eq-title">
+        <h2 id="eq-title">The equations, with your numbers</h2>
+        <p id="eq-say"></p>
+        <ol id="equations"></ol>
+        <p class="small" id="eq-small"></p>
+      </section>
+    </div>
+
+    <div class="foot">
+      <section class="task" id="task" aria-labelledby="task-name">
+        <h2 id="task-name"></h2>
+        <div class="task-q"><p id="task-q"></p><div class="guess" id="task-guess" role="group" aria-label="Your prediction"></div></div>
+        <div class="task-go">
+          <button type="button" id="task-set">Set it up</button>
+          <button type="button" id="task-check" aria-expanded="false" aria-controls="task-a">Check your answer</button>
+          <button type="button" id="task-prev" aria-label="Previous task">‹</button>
+          <button type="button" id="task-next" aria-label="Next task">›</button>
+          <button type="button" id="task-fold" aria-expanded="true">Hide</button>
+        </div>
+        <div class="task-a" id="task-a" aria-live="polite" hidden></div>
+      </section>
+      <div class="clock">
+        <button type="button" class="main" id="go">Play</button>
+        <button type="button" class="step" id="left" aria-label="A little less">‹</button>
+        <label class="scrub"><span class="sr" id="scrub-name">Time</span><input type="range" id="clock" min="0" max="1000" step="1"></label>
+        <button type="button" class="step" id="right" aria-label="A little more">›</button>
+        <output id="clock-out"></output>
+      </div>
+    </div>
+  </div>
+
+  <section class="tries band" aria-labelledby="tries-title">
+    <div><h2 id="tries-title">All fourteen tasks</h2>
+    <p>The same tasks as at the foot of the lab. Each one starts from an example of the lectures. Two of them go one step further. Make your prediction first, and then see whether the lab agrees with you.</p></div>
+    <ol id="tries">
+      <li data-task='{"exp":"fit","E":20}' data-guess="At 112 meV, twice as high|At 168 meV, three times as high|At 224 meV, four times as high" data-right="2" data-why="Evenly spaced levels belong to the spring of lecture 8. Here, two half waves have to fit, so each is half as long.|168 meV is the way from level one up to level two. But level one already lies at 56.|">
+        <h3>The second level</h3>
+        <p class="q"><span class="ask">The wave starts at zero at the left wall. At 20 meV, it misses the right wall. When you turn the energy up, it fits for the first time at 56 meV. Predict: where does it fit again?</span> <span class="then">Then press “Turn the energy up”, twice.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">At 224 meV, four times as high. Now two half waves fit between the walls. Each is half as long, so the momentum is twice as large, and the energy four times. <span class="more">The third level lies at 505 meV, nine times as high as the first. The lecture’s first box did the same. It was only 1 nm wide, and its list was 0.38, 1.50 and 3.38 eV.</span></p></details>
+        <p class="from"><a href="../#lecture-6">Lecture 6</a>, 4:10: the energy levels</p>
+      </li>
+      <li data-task='{"exp":"fit","E":56.124,"found":[1],"well":true}' data-guess="It goes up|It stays|It goes down" data-right="2" data-why="A lower wall holds the electron less tightly, so holding it costs less.|It would stay if the wave still had to be zero at the edge. But a wall of 0.3 eV lets the wave in a little.|">
+        <h3>Walls that give a little</h3>
+        <p class="q"><span class="ask">With perfect walls, the lowest level lies at 56 meV. In the chip, the walls are layers with some aluminium, and they are only 0.3 eV high. Predict: what does the lowest level do?</span> <span class="then">Then press “0.3 eV”, and “Turn the energy up”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">It goes down, to 34 meV. The wave reaches into the walls, so it can be longer, and a longer wave has less energy. <span class="more">Still, only 2.6% of the electron is in there. In the outer layers, the electron is also a bit heavier. Open “The well itself”, press “0.092 m”, and turn the energy up again, twice. Now the levels lie at 32 and 126 meV, 94 meV apart. That is infrared light of 13 μm. For wells of 6.5 to 9.2 nm, measured in 1985, this equation was right to within ten percent.</span></p></details>
+        <p class="from"><a href="../#lecture-6">Lecture 6</a>, 18:54: a quantum well in a chip</p>
+      </li>
+      <li data-task='{"exp":"fit","V0":300,"E":0,"found":[1,2,3]}' data-guess="None|One|Still three" data-right="1" data-why="That happens in three dimensions, if a well is too weak. In one dimension, with two equal walls, one level always stays.||The levels at 133 and 272 meV would lie far above a wall of 20 meV. Nothing holds them there.">
+        <h3>How few levels can a well have?</h3>
+        <p class="q"><span class="ask">With walls of 0.3 eV, three levels fit into the well. Now lower the walls to 20 meV. Predict: how many levels are left?</span> <span class="then">Then press “20 meV”, and turn the energy up.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">One, at 11.5 meV. It never goes away, however low the two equal walls are. <span class="more">The wave just gets wider: about a third of the electron is now inside the walls. In the lecture, the circle shrinks, but the first curve starts at zero, so the two always meet at least once.</span></p></details>
+        <p class="from"><a href="../#lecture-6">Lecture 6</a>, 18:11: how shallow can a well be?</p>
+      </li>
+      <li data-task='{"exp":"layer","at":0,"dep":0,"tab":"1"}' data-guess="Only level one|Only level two|Both of them" data-right="0" data-why="|Level two has two hills, one on each side. Between them, its wave is zero.|The layer only counts where the electron can be. Compare the two waves in the middle.">
+        <h3>One layer of atoms</h3>
+        <p class="q"><span class="ask">While the well grows, one gallium atom in ten is swapped for indium, but only in the middle layer. There, the floor is 70 meV lower. Predict: which level feels it?</span> <span class="then">Then press “Indium”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Only level one. It goes down by 4.0 meV, and level two by 0.01. The shift is the depth of the layer, times the chance to be in it. <span class="more">For level one, this chance is 5.7%, because the middle is the top of its wave. For level two, the wave is zero there.</span></p></details>
+        <p class="from"><a href="../#lecture-21">Lecture 21</a>, 4:32: one layer of atoms</p>
+      </li>
+      <li data-task='{"exp":"layer","at":-4.8,"dep":-70,"tab":"2"}' data-graph data-guess="Close to the walls|A quarter of the way in, from each side|In the middle" data-right="1" data-why="Next to a wall, the wave is nearly zero, so the layer finds almost nothing there.||The middle is best for level one. Level two is zero there.">
+        <h3>Read a wave</h3>
+        <p class="q"><span class="ask">Now grow many wells, each with the indium layer at another place, and watch level two. Predict: where does it go down most?</span> <span class="then">Then press “Move the layer across”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">A quarter of the way in, 2.5 nm from each wall. Point by point, the graph has drawn the square of the wave of level two, upside down. <span class="more">So a small push is also a probe: it asks the wave how much of the electron is here. Two researchers in France did just that in 1989. Press “level one” and “level three” to read their waves too. Then try “Aluminium”, and move the layer across again: there, the floor is higher, and the levels go up.</span></p></details>
+        <p class="from"><a href="../#lecture-21">Lecture 21</a>, 4:32: one layer of atoms</p>
+      </li>
+      <li data-task='{"exp":"layer","at":0,"dep":-70,"tab":"gap"}' data-graph data-guess="In the middle|2.5 nm from a wall, where level two goes down most|A bit closer to a wall than 2.5 nm" data-right="2" data-why="In the middle, only level one goes down. So the two levels move apart, and the light gets bluer.|Level two does go down most there. But level one goes down too, by 2.1 meV, and the light only knows the difference.|">
+        <h3>As red as possible</h3>
+        <p class="q"><span class="ask">Light lifts the electron from level one to level two, and without the layer, that takes 168.4 meV. You may put the indium layer wherever you like. Predict: where does this light get as red as possible, so that a photon needs the least energy?</span> <span class="then">Then drag the layer, and watch the light.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About 2 nm from a wall. Closer to the wall, level two loses a little of its shift, but level one loses more. There, a photon needs 2.2 meV less. <span class="more">In the middle, it needs 4.0 meV more. In numbers, the best place is where |φ₂|² is ahead of |φ₁|² by the most. Try to find it with 21.2 before you look at the graph.</span></p></details>
+        <p class="from">One step past <a href="../#lecture-21">lecture 21</a>, 4:32: one layer of atoms</p>
+      </li>
+      <li data-task='{"exp":"tilt","F":0,"tab":"1"}' data-guess="It goes up for one, and down for the other|It stays, both times|It goes down, both times" data-right="2" data-why="Turning the field around is the same as looking at the well in a mirror. A mirror doesn’t change a level.|On average, the push is zero, that’s right. But the wave may lean to the low side, and it does.|">
+        <h3>One way, and then the other</h3>
+        <p class="q"><span class="ask">Now put a voltage across the well, 10 mV on each nanometre. One side of the floor goes up, the other side goes down just as far, and the middle stays. Then turn the voltage around. Predict: what does the lowest level do?</span> <span class="then">Then press “10”, and “−10”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">It goes down, by 1.9 meV both times. The electron leans to the low side, by 0.38 nm. <span class="more">Moving there brings 3.8 meV. But leaning has a price, because the new wave has 1.1% of level two in it, and that costs 1.9 meV. So half is left. That’s always so in a weak field.</span></p></details>
+        <p class="from"><a href="../#lecture-21">Lecture 21</a>, 11:17: how far down?</p>
+      </li>
+      <li data-task='{"exp":"tilt","F":10,"tab":"1","seen":[-10,10]}' data-graph data-guess="Twice as large|Four times as large|Eight times as large" data-right="1" data-why="Then the shift would change its sign with the field. But you’ve just seen that it goes down both times.||The field comes in twice: once to make the wave lean, and once to pull at the wave that leans.">
+        <h3>Twice the voltage</h3>
+        <p class="q"><span class="ask">At 10 mV on each nanometre, the lowest level goes down by 1.9 meV. Now double the field. Predict: how much larger is the shift?</span> <span class="then">Then press “20”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Four times: 7.5 meV. The shift goes with the square of the field. <span class="more">To be exact, it’s 3.9 times. In a stronger field, the parabola of 21.5 is already a bit too deep. Press “the equation”, and then “Rock the floor”, to see the two side by side.</span></p></details>
+        <p class="from"><a href="../#lecture-21">Lecture 21</a>, 6:14: left cancels right</p>
+      </li>
+      <li data-task='{"exp":"tilt","F":10,"tab":"1","well":true}' data-guess="A half|A quarter|A sixteenth" data-right="2" data-why="The bracket is half as large, that’s right. But it comes squared, and the levels move apart as well.|That’s the bracket squared. But in a narrow well, the levels are also four times as far apart.|">
+        <h3>Half as wide</h3>
+        <p class="q"><span class="ask">In the same field, the well of 10 nm goes down by 1.9 meV. Make the well only 5 nm wide. Predict: how much of the shift is left?</span> <span class="then">Then set the width to 5 nm.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">A sixteenth: 0.12 meV. The bracket is half as large, and squared, that’s a quarter. The levels are four times as far apart, and that’s another quarter. <span class="more">So a wide well is soft, and a narrow one is stiff. A light switch in a glass fibre link needs wells that are soft enough.</span></p></details>
+        <p class="from"><a href="../#lecture-21">Lecture 21</a>, 11:17: how far down?</p>
+      </li>
+      <li data-task='{"exp":"tilt","F":10,"tab":"1","well":true,"eq":true}' data-graph data-guess="Less than 31 meV|31 meV|More than 31 meV" data-right="0" data-why="|That would be so if the push were still small. Look at the line “When it works” on the sheet.|Levels further up push down as well, but they are far away. What counts here is that level two can’t mix in without end.">
+        <h3>Where the formula gives up</h3>
+        <p class="q"><span class="ask">Twice as wide means 16 times softer. So for a well of 20 nm in the same field, equation 21.5 says that the level goes down by 31 meV. Predict: what does the lab find?</span> <span class="then">Then set the width to 20 nm.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Less: 24 meV. The bracket is 36 meV now, and the two levels are only 42 meV apart. So the push isn’t small any more. <span class="more">The formula takes the old wave, and mixes in a bit of level two. Here, it would be 86% of level one’s amount, and that’s not a bit. Equation 21.4 tells you so before you calculate the shift. Go back to 15 nm: 9.2 meV against 9.8.</span></p></details>
+        <p class="from">One step past <a href="../#lecture-21">lecture 21</a>, 11:17: how far down?</p>
+      </li>
+      <li data-task='{"exp":"light","aim":2,"F0":0.1,"T":1,"tab":"time"}' data-guess="The same|Twice as large|Four times as large" data-right="2" data-why="A steady push would do that. But this one is in step, so each moment adds a new piece.|The amount is twice as large. But the chance is its square.|">
+        <h3>Shake it for twice as long</h3>
+        <p class="q"><span class="ask">Light shakes the floor in step with levels one and two. Its field is only 0.1 mV on each nanometre, a hundredth of the steady field in the last tasks. After 1 ps, the chance to find the electron in level two is 1.9%. Predict: how large is it after 2 ps?</span> <span class="then">Then set the time to 2 ps.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Four times as large: 7.3%. In step, all the small pieces point the same way. Twice the time makes the chain twice as long, and the chance is its length, squared. <span class="more">It’s a bit less than four times, because level one is slowly getting empty. Go on to 4 ps: 27% instead of 30%. In the end, the electron swings up and down.</span></p></details>
+        <p class="from"><a href="../#lecture-22">Lecture 22</a>, 2:22: shake a level</p>
+      </li>
+      <li data-task='{"exp":"light","aim":2,"F0":0.1,"T":1,"tab":"time"}' data-guess="A bit less than 1.9%|Zero, though it goes up in between|Zero, all the time" data-right="1" data-why="That’s so for a very small mismatch. At 4.1 meV, the pieces have made one full turn after 1 ps.||For a short moment, the pieces still point nearly the same way. So at first, the chance does grow.">
+        <h3>A little out of step</h3>
+        <p class="q"><span class="ask">Now each photon brings 4.1 meV too much: 172.5 meV, not 168.4. In step, the chance in level two is 1.9% after 1 ps. Predict: how large is it now?</span> <span class="then">Then press “4.1 too much”, and “Play”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Zero, after a small hill in between. Each piece is turned a bit against the one before, so the chain curls up. After one full turn, its end is back at the start. <span class="more">One full turn needs h/t: that’s 4.1 meV for 1 ps. Play it for 2 ps, and the chain goes round twice.</span></p></details>
+        <p class="from"><a href="../#lecture-22">Lecture 22</a>, 2:22: shake a level</p>
+      </li>
+      <li data-task='{"exp":"light","aim":2,"F0":0.1,"T":1,"tab":"colour"}' data-graph data-guess="Higher and wider|Higher and narrower|Only higher" data-right="1" data-why="A long shake is more picky, not less. The pieces have more time to get out of step.||In step, the chance grows. But next to it, the chain has more time to curl up.">
+        <h3>The peak after twice the time</h3>
+        <p class="q"><span class="ask">The graph shows the chance in level two for many colours of the light, each after 1 ps. There’s a peak where the light is in step. Predict: what does the peak look like after 2 ps?</span> <span class="then">Then set the time to 2 ps.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Higher and narrower: about four times as high, and half as wide. The longer the light shakes, the more a small mismatch counts. <span class="more">From its middle to the first zero, the peak is h/t wide: 4.1 meV after 1 ps, and 2.1 meV after 2 ps. So a short flash of light can’t have a sharp colour.</span></p></details>
+        <p class="from"><a href="../#lecture-22">Lecture 22</a>, 2:22: shake a level</p>
+      </li>
+      <li data-task='{"exp":"light","aim":3,"F0":1,"T":2,"tab":"time"}' data-guess="Yes|No|Only if the light is much brighter" data-right="0" data-why="|In the flat well, that’s right. But a tilted well has no mirror any more.|In the flat well, the bracket is zero, and no brightness helps. In the tilted well, it isn’t zero, and this light is enough.">
+        <h3>A jump that stays dark</h3>
+        <p class="q"><span class="ask">The field of the light is ten times larger now, and the light is in step with level three. Still, level three stays empty, because both waves look the same in a mirror. Now tilt the well with a steady 10 mV on each nanometre. Predict: can the light reach level three?</span> <span class="then">Then press “tilted by 10 mV/nm”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Yes: 1.9% after 2 ps. Tilted waves are neither even nor odd, so the bracket isn’t zero any more. A voltage has switched this jump on. <span class="more">It’s still weak. The bracket holds 0.09 nm, against 1.8 nm for the jump to level two. Squared, that makes a rate about 370 times smaller. The tilt also moves the levels, so the lab has tuned the light from 449.0 to 451.2 meV.</span></p></details>
+        <p class="from"><a href="../#lecture-22">Lecture 22</a>, 10:13: jumps that stay dark</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="method band" aria-labelledby="how-title">
+    <h2 id="how-title">What the lab does, and what it leaves out</h2>
+    <div>
+      <p><strong>Where the readings come from.</strong> The lab walks across the well in steps of 0.02 nm. At each step, Schrödinger’s equation tells how much the wave bends. It tries one energy after another until the wave fits on both sides, and that’s a level. For the light, it takes the levels that it has found, tilts the whole floor to and fro as a full cosine, and follows the amounts of many levels, with at least 24 steps in each swing. With real walls, that includes waves above the walls. No formula for a level, a shift or a jump is used. The white sheet compares the results with the equations of the lectures.</p>
+      <p><strong>Read the picture with care.</strong> Shifts of a few meV are too small to see on a scale of 500 meV. So the picture shows them up to 10 times larger, and says so. The rocking of the floor under the light is drawn much larger, too. Time is slowed down: 1 ps takes 8 seconds. A wave is drawn on the line of its level, but its height has nothing to do with energy.</p>
+      <p><strong>Left out:</strong> with a voltage, the lab tilts only the well itself, and the floor outside stays flat. In a real chip, it goes on falling, and in the end, the electron could leak out. For walls of 0.3 eV, this changes the shift of level one by about 4%. A level above the lower wall isn’t shown, because the tilted well doesn’t hold it any more. Strong light can lift the electron over real walls. It would fly away, but the lab keeps it near the well, and tells you when that matters. The bumps that make a real electron forget its phase after a fraction of a picosecond are left out too, and so are other electrons. The mass of 0.067 is borrowed, and <a href="../#lecture-15">lecture 15</a> explains it. Cheat sheets: <a href="../Video_06_An_Electron_in_a_Box_cheat_sheet.pdf">6</a>, <a href="../Video_21_A_Small_Push_Shifts_the_Levels_cheat_sheet.pdf">21</a> and <a href="../Video_22_How_Light_Moves_an_Electron_cheat_sheet.pdf">22</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p>Part of <a href="../">Applied Quantum Mechanics</a>, a lecture course in 30 videos by Professor Nano. SI units throughout.</p>
+  <p><a href="./">All labs</a><a href="https://professornano.me">professornano.me</a></p>
+</footer>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/lab-kit.js"></script>
+<script src="../assets/well-engine.js"></script>
+<script src="../assets/well-lab.js"></script>
+</body>
+</html>

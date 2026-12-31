@@ -13,7 +13,7 @@ $$
 - **What you see:** animated waves, computed from Schrödinger's equation, in SI units throughout.
 - **What you take away:** a cheat sheet for each video, free to download here.
 
-**[Course website](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/)** · [Cheat sheets](#cheat-sheets) · [Homework](#homework) · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
+**[Course website](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/)** · [Cheat sheets](#cheat-sheets) · [Homework](#homework) · [Labs](#labs) · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
 
 ## Cheat sheets
 
@@ -209,6 +209,12 @@ Pen-and-paper problems on the ideas of each video, with worked solutions in a se
 | 2. Kets and bras: a state is an arrow | [Homework 2 (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework.pdf) | [Solutions 2 (PDF)](Video_02_Kets_and_Bras_a_State_Is_an_Arrow_homework_solutions.pdf) |
 | 3. What a measurement gives you | [Homework 3 (PDF)](Video_03_What_a_Measurement_Gives_You_homework.pdf) | [Solutions 3 (PDF)](Video_03_What_a_Measurement_Gives_You_homework_solutions.pdf) |
 | 4. The equation that moves the state | [Homework 4 (PDF)](Video_04_The_Equation_That_Moves_the_State_homework.pdf) | [Solutions 4 (PDF)](Video_04_The_Equation_That_Moves_the_State_homework_solutions.pdf) |
+
+## Labs
+
+Interactive labs that run in the browser, with nothing to install. Each one starts from an example of the lectures.
+
+- **[Lab 4: The ten-nanometre well](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/ten-nanometre-well.html)**, for videos 6, 21 and 22. Find the levels of one electron in ten nanometres of gallium arsenide, move them with one layer of atoms or a voltage, and lift the electron with light.
 
 ## All 30 lectures
 
