@@ -1,4 +1,4 @@
-// Lab 4: the page. The engine solves the well; here are the settings, the picture, the graphs and the equations to compare with.
+// Lab 1: the page. The engine solves the well; here are the settings, the picture, the graphs and the equations to compare with.
 (() => {
   const { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, sheet, stroke, area, dot, arrow, say, ticks, drag } = LabKit, W = WellEngine;
   const start = { exp: 'fit', L: 10, V0: 0, mb: 0.067, E: 20, at: 0, dep: -70, F: 0, aim: 2, hw: 168.4, F0: 0.1, T: 1, S: 0 };
