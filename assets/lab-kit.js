@@ -12,7 +12,9 @@ const LabKit = (() => {
   const fixed = (v, d) => { const t = v.toFixed(d); return neat(Number(t) ? t : t.replace('-', '')); };    // always d digits
   const sig = v => { const a = Math.abs(v); return fixed(v, a >= 99.95 ? 1 : a >= 9.995 ? 1 : 2); };     // energies: 168.4, 56.1, 1.92
   const percent = (v, d = 1) => (v > 1e-8 && v < 0.5 * 10 ** (-d - 2) ? '< ' + plain(10 ** -d, d) : plain(v * 100, d)) + '%';
-  const number = text => parseFloat(text.trim().replace(',', '.').replace('−', '-'));
+  const number = text => { // also 1/2 and ½
+    const t = text.trim().replace(',', '.').replace('−', '-').replace(/½|¼|¾/, c => ({ '½': '.5', '¼': '.25', '¾': '.75' })[c]), [a, b] = t.split('/').map(parseFloat); return b ? a / b : a;
+  };
 
   // ---------- Page
   const put = (el, value) => { if (el.textContent !== value) el.textContent = value; };

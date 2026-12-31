@@ -6,7 +6,8 @@
 // step by step, too. In the end, it squares the sum of the hands, and draws each dot at random from the result.
 //
 // Seen from above: x is the place across the beam, with slit 1 on the left, and z runs from the wall (0) to the screen (L).
-// A positive flux points up, towards the reader. Lengths are in metres, and angles in radians.
+// This is the mirror image of the picture in lecture 24. So a positive flux points down here, away from the reader, and way 1
+// turns more, as in the lecture. Lengths are in metres, and angles in radians.
 const SlitsEngine = (() => {
   const H = 6.62607015e-34, Q = 1.602176634e-19, M = 9.1093837e-31, C = 299792458, FLUX = H / Q;
   const SLIT = 20e-9, POINTS = 32, HALF = 4e-3, STEP = 5e-6, PLACES = 2 * Math.round(HALF / STEP) + 1, STRIP = 1e-6;
@@ -18,7 +19,7 @@ const SlitsEngine = (() => {
   const place = j => (j - (PLACES - 1) / 2) * STEP, slot = y => (y + HALF) / STEP;
 
   // The sum of A along one way, for one flux quantum: from the far source through the slit at x0 to the place y on the screen
-  function alongCoil(x0, y, L, zc) { // A = Φ/2πr, around a thin coil at (0, zc). Small steps close to it, long ones far away
+  function alongCoil(x0, y, L, zc) { // for a flux towards us: A = Φ/2πr, around a thin coil at (0, zc). Small steps close to it, long ones far away
     const b = Math.abs(x0), end = Math.asinh(L / b), n = 72; let sum = 0, x1 = 0, z1 = 0;
     for (let j = 0; j <= n; j++) {
       const u = -end + 2 * end * j / n, z = zc + b * Math.sinh(u), x = z < 0 ? x0 * Math.max(0, 1 + z / L) : x0 + (y - x0) * z / L;
@@ -32,7 +33,7 @@ const SlitsEngine = (() => {
     for (let j = 0; j < n; j++) sum += B * STRIP * (j + 0.5) / n * slope * STRIP / n;
     return sum + B * STRIP * slope * (L - STRIP);
   }
-  const along = (kind, x0, y, L, d) => kind === 'strip' ? alongStrip(x0, y, L, d) : alongCoil(x0, y, L, d / 2);
+  const along = (kind, x0, y, L, d) => -(kind === 'strip' ? alongStrip(x0, y, L, d) : alongCoil(x0, y, L, d / 2));       // minus: the flux points away from us
 
   // The hands of slit 1 and slit 2 at each place on the screen: [re, im, re, im]. Their squares are chances for each metre
   function hands({ volts, d, L, flux = 0, field = 'coil' }) {
