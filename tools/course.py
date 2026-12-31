@@ -14,6 +14,10 @@ LABS = [                     # one dict per lab; its page lies in labs/, its pic
          heading='One electron at a time', alt='a wall with two slits, stripes made of single dots, and the number of electrons at each place',
          text='Lab 2, one slit, then both: count the electrons at one place, open the second slit, and nobody comes. Then try to catch the way that each one took, and move the stripes with a field that no electron ever touches. Fifteen short tasks ask for your prediction first.',
          readme='Count single electrons behind two slits, try to catch their way, and move the stripes with a field that they never touch.'),
+    dict(n=3, file='two-slits-out-of-metal.html', image='lab_03_two_slits_out_of_metal.png', name='Two slits, out of metal', lectures=[24, 26, 27],
+         heading='Who runs around the flux?', alt='a loop of superconductor with two junctions, its rows of clocks, and the current that it can carry against the field',
+         text='Lab 3, two slits, out of metal: cool a ring until its flux comes in steps, send a current through an insulator without any voltage, and build a loop that feels the field of the Earth. Four times, you find out who runs around the flux: single electrons, or pairs. Fifteen short tasks ask for your prediction first.',
+         readme='Find the charge that runs around a magnetic flux, four times: behind a coil, in a cold ring, in a Josephson junction, and in a loop with two of them.'),
 ]
 
 PARTS = [
