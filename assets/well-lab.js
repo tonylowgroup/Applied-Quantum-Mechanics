@@ -308,8 +308,8 @@
         tell.small += ` k is for the well, κ for the walls. ${same ? 'Both have the mass 0.067 m.' : 'The mass is 0.067 m in the well (w), and 0.092 m in the walls (b, for barrier).'}`;
       }
     } else if (is('layer')) {
-      add('The average push', '21.2', true, ...[0, 1, 2].filter(n => list[n]).map(n => line(`\\Delta E_${n + 1}\\simeq ${A(`\\langle ${n + 1}|`)}${G("H'")}${A(`|${n + 1}\\rangle`)}=${G(T(s.dep, 0))}\\times ${T(s.dep ? first(n, s.at) / s.dep : 0, 4)}`, first(n, s.at), shift(q, n), n ? '' : 'depth, times the chance to be there', { d: 2, near: 0.045, floor: 0.02 })));
-      if (list[1]) add('Light from one to two', '21.2', false, line('\\Delta E_2-\\Delta E_1', first(1, s.at) - first(0, s.at), gap(q) - gap(flat()), 'minus means redder', { d: 2, near: 0.045, floor: 0.02 }));
+      add('The average push', '21.2', true, ...[0, 1, 2].filter(n => list[n] && q.list[n]).map(n => line(`\\Delta E_${n + 1}\\simeq ${A(`\\langle ${n + 1}|`)}${G("H'")}${A(`|${n + 1}\\rangle`)}=${G(T(s.dep, 0))}\\times ${T(s.dep ? first(n, s.at) / s.dep : 0, 4)}`, first(n, s.at), shift(q, n), n ? '' : 'depth, times the chance to be there', { d: 2, near: 0.045, floor: 0.02 })));
+      if (list[1] && q.list[1]) add('Light from one to two', '21.2', false, line('\\Delta E_2-\\Delta E_1', first(1, s.at) - first(0, s.at), gap(q) - gap(flat()), 'minus means redder', { d: 2, near: 0.045, floor: 0.02 }));
       tell.say = 'First order: the push, averaged over the old wave. The lab solves the whole well with its layer.'; tell.small += ' This one holds for a small push, so a tick means that the two agree within 4.5%, or 0.02 meV.' + (perfect() ? '' : ' With real walls, the old waves come from the lab.');
     } else if (is('tilt')) {
       const t = table(), b = s.F * Math.abs(t.cut[1]?.[0] || 0), d = t.E[1] - t.E[0], small = b / d;
