@@ -88,7 +88,7 @@ nav span a{margin-left:clamp(14px,2.4vw,30px)}
 .four .tex{font-size:clamp(20px,1.75vw,25px);min-height:3.2em;display:flex;align-items:center}
 .four figcaption{border-top:2px solid var(--dark);padding-top:10px;line-height:1.4}
 
-.jump{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px}
+.jump{display:flex;flex-wrap:wrap;gap:4px clamp(18px,1.6vw,22px);margin-top:20px}
 .jump a{padding:8px 0}
 .part{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:12px 40px;margin-top:clamp(40px,5vw,68px);border-top:3px solid var(--amber);padding-top:20px}
 .part header p{color:var(--soft)}

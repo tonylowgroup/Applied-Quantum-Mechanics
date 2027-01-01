@@ -233,7 +233,7 @@ $$
 - **Who it is for:** senior undergraduates in physics and in electrical engineering. You need calculus, complex numbers and basic probability. No quantum mechanics yet.
 - **How it teaches:** each video starts with something to watch and a prediction to make. Then comes one derivation, line by line, in bras and kets.
 - **What you see:** animated waves, computed from Schrödinger's equation, in SI units throughout.
-- **What you take away:** a cheat sheet for each video, free to download here.
+- **What you take away:** a cheat sheet for each video, and eight problems with worked solutions, free to download here.
 
 **[Course website]({SITE})** · [Cheat sheets](#cheat-sheets){" · [Homework](#homework)" if sets else ""}{" · [Labs](#labs)" if LABS else ""} · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
 
