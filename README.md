@@ -242,6 +242,7 @@ Interactive labs that run in the browser, with nothing to install. Each one star
 
 - **[Lab 1: The ten-nanometre well](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/ten-nanometre-well.html)**, for videos 6, 21 and 22. Find the levels of one electron in ten nanometres of gallium arsenide, move them with one layer of atoms or a voltage, and lift the electron with light.
 - **[Lab 2: One slit, then both](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/one-slit-then-both.html)**, for videos 1 and 24. Count single electrons behind two slits, try to catch their way, and move the stripes with a field that they never touch.
+- **[Lab 3: Two slits, out of metal](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/two-slits-out-of-metal.html)**, for videos 24, 26 and 27. Find the charge that runs around a magnetic flux, four times: behind a coil, in a cold ring, in a Josephson junction, and in a loop with two of them.
 
 ## All 30 lectures
 

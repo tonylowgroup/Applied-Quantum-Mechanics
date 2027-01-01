@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab 3: Two slits, out of metal</title>
+<meta name="claude:search" content="Interactive lab on superconducting loops, part of the Applied Quantum Mechanics lecture course. Students measure how much magnetic flux turns the phase once around, for one electron behind a coil (Aharonov-Bohm effect), for a cooled ring (flux quantization), for one Josephson junction, and for a loop with two junctions (SQUID). The lab lets pairs hop between two waves step by step, and compares the results with the equations of lectures 24, 26 and 27.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Send electrons around a coil, cool a ring until its flux comes in steps, drive a current through an insulator, and build two slits out of metal.">
+<meta name="theme-color" content="#191a1d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lab 3: Two slits, out of metal">
+<meta property="og:description" content="Four ways to find out who runs around a magnetic flux: single electrons, or pairs.">
+<meta property="og:url" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/two-slits-out-of-metal.html">
+<meta property="og:image" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/images/lab_03_two_slits_out_of_metal.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a9eff'/%3E%3Cpath d='M9 7v18M15 7l8 9-8 9' stroke='%23191a1d' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/labs.css">
+</head>
+<body>
+<nav class="band wide">
+  <a class="brand" href="../">Applied Quantum Mechanics</a>
+  <span><a href="../#cheat-sheets">Cheat sheets</a><a href="../#lectures">Lectures</a><a href="../#homework">Homework</a><a href="./" aria-current="true">Labs</a></span>
+</nav>
+
+<main>
+  <div class="lab loops" id="lab" data-exp="coil">
+    <header>
+      <h1>Lab 3: Two slits, out of metal</h1>
+      <p>How much flux turns the phase once around? Ask an electron behind a coil (<a href="../#lecture-24">lecture 24</a>), a cold ring (<a href="../#lecture-26">lecture 26</a>), and a loop with two junctions (<a href="../#lecture-27">lecture 27</a>).</p>
+    </header>
+
+    <div class="bench" id="bench">
+      <div class="main-side">
+        <div class="shapes" role="group" aria-label="Experiment">
+          <button type="button" data-exp="coil" aria-pressed="true"><svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="20" cy="14" r="3" stroke-width="3"/><path d="M4 14 20 3l16 11M4 14l16 11 16-11"/></svg><span>Two ways around a coil</span></button>
+          <button type="button" data-exp="ring" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="20" cy="14" r="11.5"/><circle cx="20" cy="14" r="6"/><path d="M20 12.8v2.4M17.8 14h4.4" stroke-width="1.4"/></svg><span>Cool a ring</span></button>
+          <button type="button" data-exp="one" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14h34M14 8l12 12M26 8 14 20"/></svg><span>One junction</span></button>
+          <button type="button" data-exp="loop" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 14h7M31 14h7"/><rect x="9" y="5" width="22" height="18" rx="6"/><path d="M17.5 2.5l5 5M22.5 2.5l-5 5M17.5 20.5l5 5M22.5 20.5l-5 5"/></svg><span>Two junctions in a loop</span></button>
+        </div>
+
+        <div class="board">
+          <figure class="view" id="picture">
+            <canvas id="space" role="img" aria-label="The experiment: two ways around a flux, a ring from above, or a junction with its rows of clocks. Beside it, the hands or the energy"></canvas>
+            <div class="under">
+              <p class="note" id="space-note" aria-live="polite"></p>
+              <div class="quick"><button type="button" id="many">At 40 fields</button> <button type="button" id="wipe">Clear the dots</button></div>
+            </div>
+          </figure>
+          <figure class="view of-graph">
+            <figcaption><h2><span data-in="coil">How bright is the middle?</span><span data-in="ring">How much flux stays?</span><span data-in="one-I">How large is the voltage?</span><span data-in="one-V">The current against time</span><span data-in="loop"><span id="of-most">How much can the loop carry?</span><span id="of-volt">How large is the voltage?</span></span></h2>
+              <span class="keys"><button type="button" data-show="eq" data-in="coil one loop" aria-pressed="false">the equation</button> <button type="button" data-show="small" data-in="ring" aria-pressed="false">steps of h/2e</button> <button type="button" data-show="big" data-in="ring" aria-pressed="false" style="--key:#b9bdc6;--dash:dotted">steps of h/e</button> <button type="button" data-show="warm" data-in="ring" aria-pressed="false" style="--key:#b9bdc6;--dash:solid">a warm ring</button> <button type="button" data-show="plain" data-in="one-I" aria-pressed="false" style="--key:#b9bdc6;--dash:dotted">only the resistor</button> <button type="button" data-show="one" data-in="loop" aria-pressed="false" style="--key:#b9bdc6;--dash:dotted">one electron</button></span>
+            </figcaption>
+            <canvas id="curve" role="img" aria-label="Graph of what the lab has measured so far"></canvas>
+          </figure>
+          <div class="set">
+            <section>
+              <h2><span data-in="coil">The flux</span><span data-in="ring">The ring</span><span data-in="one">The junction</span><span data-in="loop">The loop</span></h2>
+              <div class="knobs">
+                <div data-in="coil"><label for="flux">Flux</label><i class="tex" data-tex="\Phi"></i><input id="flux" inputmode="decimal" autocomplete="off"><em>10⁻¹⁵ Wb</em><input type="range" id="flux-r" aria-label="Magnetic flux in the coil, in 10 to the minus 15 webers"></div>
+                <div data-in="ring"><label for="B">Field</label><i class="tex" data-tex="B"></i><input id="B" inputmode="decimal" autocomplete="off"><em>μT</em><input type="range" id="B-r" aria-label="Magnetic field while the ring is cooled, in microtesla"></div>
+                <div data-in="one-I"><label for="I">Current</label><i class="tex" data-tex="I"></i><input id="I" inputmode="decimal" autocomplete="off"><em>nA</em><input type="range" id="I-r" aria-label="Current that the source sends, in nanoamperes"></div>
+                <div data-in="one-V"><label for="V">Voltage</label><i class="tex" data-tex="V"></i><input id="V" inputmode="decimal" autocomplete="off"><em>μV</em><input type="range" id="V-r" aria-label="Voltage that the battery holds, in microvolts"></div>
+                <div data-in="loop"><label for="Bl">Field</label><i class="tex" data-tex="B"></i><input id="Bl" inputmode="decimal" autocomplete="off"><em>μT</em><input type="range" id="Bl-r" aria-label="Magnetic field through the loop, in microtesla"></div>
+                <div data-in="loop"><label for="J">Current</label><i class="tex" data-tex="I"></i><input id="J" inputmode="decimal" autocomplete="off"><em>nA</em><input type="range" id="J-r" aria-label="Current that the source sends through the loop, in nanoamperes"></div>
+              </div>
+              <div class="quick" data-in="coil" role="group" aria-label="Flux in the coil"><span>Flux</span> <button type="button" data-flux="0">0</button> <button type="button" data-flux="0.5">½</button> <button type="button" data-flux="1">1</button> <button type="button" data-flux="2">2</button> <span>h/e</span></div>
+              <div class="quick" data-in="coil" role="group" aria-label="A cold ring in the place of the coil"><span>Cold ring</span> <button type="button" data-w="0">0</button> <button type="button" data-w="1">1</button> <button type="button" data-w="2">2</button> <button type="button" data-w="3">3</button> <span>steps</span></div>
+              <div class="quick" data-in="one" role="group" aria-label="What you hold"><button type="button" data-drive="I">Set the current</button> <button type="button" data-drive="V">Hold a voltage</button></div>
+              <div class="quick" data-in="one" role="group" aria-label="The wall of oxide"><span>Oxide</span> <button type="button" data-wall="1">as in lecture 27</button> <button type="button" data-wall="2">thicker</button></div>
+              <div class="quick" data-in="loop" role="group" aria-label="Flux through the loop, in steps"><span>Flux</span> <button type="button" data-step="0">0</button> <button type="button" data-step="0.25">¼</button> <button type="button" data-step="0.5">½</button> <button type="button" data-step="1">1</button> <span>steps</span></div>
+              <div class="quick" data-in="loop" role="group" aria-label="How strong junction b is"><span>Junction b</span> <button type="button" data-weak="1">as strong</button> <button type="button" data-weak="0.5">half as strong</button></div>
+              <div class="quick" data-in="loop" role="group" aria-label="What the graph shows"><span>Graph</span> <button type="button" data-view="most">the most</button> <button type="button" data-view="volt">the voltage</button></div>
+              <div class="quick" data-in="ring loop" role="group" aria-label="Width of the hole or the loop"><span>Width</span> <button type="button" data-D="5">5 μm</button> <button type="button" data-D="10">10 μm</button> <button type="button" data-D="20">20 μm</button></div>
+            </section>
+            <section>
+              <h2>What the lab reads</h2>
+              <table class="reads" id="reads"><tbody></tbody></table>
+              <p class="small" id="found"></p>
+              <div class="charges"><span>coil <b id="q-coil">?</b></span><span>ring <b id="q-ring">?</b></span><span>junction <b id="q-one">?</b></span><span>loop <b id="q-loop">?</b></span></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section class="paper-sheet" aria-labelledby="eq-title">
+        <h2 id="eq-title">The equations, with your numbers</h2>
+        <p id="eq-say"></p>
+        <ol id="equations"></ol>
+        <p class="small" id="eq-small"></p>
+      </section>
+    </div>
+
+    <div class="foot">
+      <section class="task" id="task" aria-labelledby="task-name">
+        <h2 id="task-name"></h2>
+        <div class="task-q"><p id="task-q"></p><div class="guess" id="task-guess" role="group" aria-label="Your prediction"></div></div>
+        <div class="task-go">
+          <button type="button" id="task-set">Set it up</button>
+          <button type="button" id="task-check" aria-expanded="false" aria-controls="task-a">Check your answer</button>
+          <button type="button" id="task-prev" aria-label="Previous task">‹</button>
+          <button type="button" id="task-next" aria-label="Next task">›</button>
+          <button type="button" id="task-fold" aria-expanded="true">Hide</button>
+        </div>
+        <div class="task-a" id="task-a" aria-live="polite" hidden></div>
+      </section>
+      <div class="clock">
+        <button type="button" class="main" id="go">Turn up the flux</button>
+        <button type="button" class="step" id="left" aria-label="A little earlier">‹</button>
+        <label class="scrub"><span class="sr" id="scrub-name">How far the experiment has gone</span><input type="range" id="clock" min="0" max="1000" step="1"></label>
+        <button type="button" class="step" id="right" aria-label="A little later">›</button>
+        <output id="clock-out"></output>
+      </div>
+    </div>
+  </div>
+
+  <section class="tries band" aria-labelledby="tries-title">
+    <div><h2 id="tries-title">All fifteen tasks</h2>
+    <p>The same tasks as at the foot of the lab. Each one starts from an example of the lectures. Two of them go one step further. Make your prediction first, and then see whether the lab agrees with you.</p></div>
+    <ol id="tries">
+      <li data-task='{"exp":"coil"}' data-guess="h/2e, 2.07 × 10⁻¹⁵ Wb|h/e, 4.14 × 10⁻¹⁵ Wb|2h/e, 8.28 × 10⁻¹⁵ Wb" data-right="1" data-why="That’s half a turn for one electron, so there, the middle is dark.||There, it’s bright, too. But that’s already the second time." data-graph>
+        <h3>Once around the coil</h3>
+        <p class="q"><span class="ask">One electron at a time takes two ways around a coil, and never touches the field in it. Without a flux, the middle of the screen is bright. Predict: at which flux is it bright again, for the first time?</span> <span class="then">Then press “Turn up the flux”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">At h/e. There, the two hands are one whole turn apart, and a whole turn is no turn. <span class="more">Now read it backwards: h over the flux of one swing is the charge of whatever runs around. Here, that’s one e. You’ll do this three more times in this lab, and the list under the readings keeps your results.</span></p></details>
+        <p class="from"><a href="../#lecture-24">Lecture 24</a>, 9:01: once around, and 20:45: two slits in gold</p>
+      </li>
+      <li data-task='{"exp":"ring","t":0}' data-guess="Any amount|Only certain amounts|Nothing" data-right="1" data-why="That’s what a warm ring lets through, while the field is on. But the cold pairs share one wave, and it has to close around the hole.||The field outside is gone, that’s right. But a current in the ring can hold some flux, and nothing slows it down." data-graph>
+        <h3>What stays in the hole?</h3>
+        <p class="q"><span class="ask">A thick ring of aluminium with a hole 10 μm across lies in a weak field of 45 μT. You cool it until it’s a superconductor. Then you switch the field off. Predict: how much flux can stay behind in the hole?</span> <span class="then">Then press “Cool the ring”. Try it with 20 and with 70 μT, too.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Only certain amounts: 4.14 × 10⁻¹⁵ Wb here, and 2.07 or 6.20 with the other two fields. Nothing in between. <span class="more">Walk around the hole once, deep inside the metal. The hands have to fit together again at the end, so they make a whole number of turns. Nothing flows in there, so A has to make up for these turns. And A, added up once around, is the flux. Close to the middle between two of them, chance decides.</span></p></details>
+        <p class="from"><a href="../#lecture-26">Lecture 26</a>, 19:34: count the turns</p>
+      </li>
+      <li data-task='{"exp":"ring","fresh":1,"t":0}' data-guess="h/e|h/2e|h/4e" data-right="1" data-why="That would be so if single electrons shared one wave. That’s what Fritz London expected in 1950, before anybody knew about pairs.||Then four electrons would have to run around together." data-graph>
+        <h3>How high is one step?</h3>
+        <p class="q"><span class="ask">The flux in the ring comes in steps, and each step is h over the charge of whatever runs around. Predict: how high is one step in a superconductor?</span> <span class="then">Then press “At 40 fields”. Try both rulers above the graph: “steps of h/e” and “steps of h/2e”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">h/2e, that’s 2.07 × 10⁻¹⁵ Wb. So the charge is 2e: the electrons come in pairs. <span class="more">The lab was told that a pair carries 2e. Nature told two teams in 1961, one in California and one in Bavaria, who measured these steps in thin metal tubes.</span></p></details>
+        <p class="from"><a href="../#lecture-26">Lecture 26</a>, 19:34: count the turns</p>
+      </li>
+      <li data-task='{"exp":"ring","B":8,"t":0}' data-guess="All of it|One step|Nothing" data-right="2" data-why="It’s less than a third of a step, and only whole steps can stay.|The ring takes the closest whole number, and 0.30 is closer to zero than to one.|">
+        <h3>A field that’s too weak</h3>
+        <p class="q"><span class="ask">Now cool the ring in a field of only 8 μT. While it’s warm, that sends 0.63 × 10⁻¹⁵ Wb through the hole, less than a third of a step. Predict: how much of it stays?</span> <span class="then">Then press “Cool the ring”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Nothing. The closest whole number of turns is zero. <span class="more">Watch the hole while the field is still on. As soon as the ring is cold, a thin current on its inner side pushes even this bit of flux out. At 45 μT, it was the other way round: there, the ring added what was missing to two steps.</span></p></details>
+        <p class="from"><a href="../#lecture-26">Lecture 26</a>, 19:34: count the turns</p>
+      </li>
+      <li data-task='{"exp":"coil","core":"ring"}' data-guess="Bright|Dark|In between" data-right="1" data-why="For a pair, three steps are three whole turns. But the wave that comes past the ring belongs to a single electron.||A cold ring can only hold whole steps. So for one electron, nothing in between ever comes out.">
+        <h3>A cold ring for a coil</h3>
+        <p class="q"><span class="ask">Now put a cold ring in the place of the coil, and send single electrons around the flux that it holds. With no flux in it, the middle of the screen is bright. Predict: what is it with three steps of h/2e?</span> <span class="then">Then press “3” in the row “Cold ring”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Dark. One step turns the hands of a single electron by half a turn. Three steps make one and a half turns, so the hands are opposite. <span class="more">Try 1 and 2 in the same row: with an odd number of steps, it’s dark, and with an even number, it’s bright. That’s the riddle of the tiny rings in lecture 24. Cold, they shifted the stripes by nothing or by half a stripe, and never by anything else.</span></p></details>
+        <p class="from"><a href="../#lecture-26">Lecture 26</a>, 19:34: count the turns, and <a href="../#lecture-24">lecture 24</a>, 13:26: shut in completely</p>
+      </li>
+      <li data-task='{"exp":"one"}' data-guess="About 140 μV|0.70 μV|Nothing" data-right="2" data-why="That’s 14 nA times 10.3 kΩ, for the warm junction alone. Cold, the pairs have an easier way.|That would be so if all of the current went through the resistor. But none of it does.|">
+        <h3>Through an insulator</h3>
+        <p class="q"><span class="ask">Two strips of aluminium almost touch. Between them is a skin of oxide, and that’s an insulator. Both strips are superconductors, and a resistor of 50 Ω lies beside them. Predict: what does the voltmeter show when you send 14 nA through?</span> <span class="then">Then type 14 for the current, or move the slider.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Nothing. The pairs carry all of the 14 nA through the insulator, and it takes no voltage. <span class="more">Look at the two rows of clocks. Row 2 has turned by 30°, and that angle drives the current. The sine of 30° is one half, and this wall carries up to 28 nA. Your current chooses the angle.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 0:00: two pieces almost touch, and 2:49: two wells, full of pairs</p>
+      </li>
+      <li data-task='{"exp":"one","I":14}' data-guess="It grows evenly|It stays zero, and then it appears|It stays zero, however large the current is" data-right="1" data-why="In a resistance, it does. Press “only the resistor” to see that line.||The current goes with a sine, and no sine is larger than one." data-graph>
+        <h3>The last dip</h3>
+        <p class="q"><span class="ask">Now turn the current up slowly. Predict: what does the voltage do?</span> <span class="then">Then press “Turn up the current”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">It stays zero up to 28 nA. There, the two rows are a quarter of a turn apart, and the pairs can’t carry any more. Then a voltage appears. <span class="more">Look at the ball beside the junction. It stands for the angle, and your current tilts the valleys. At 28 nA, the last dip is gone, and the ball rolls. Each valley is one whole turn. What the pairs can’t carry goes through the resistor, and that makes the voltage. Without this resistor, the voltage would jump up at once, as in the lecture.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 13:08: a ball in a valley</p>
+      </li>
+      <li data-task='{"exp":"one","drive":"V"}' data-guess="It stays steady|It grows and grows|It swings back and forth" data-right="2" data-why="With a steady current, there was no voltage at all. So a steady voltage has to do something else.|The angle does that. But after a whole turn, the current is back where it was.|" data-graph>
+        <h3>A steady voltage</h3>
+        <p class="q"><span class="ask">Take the current source away, and connect a battery. It holds one microvolt on the junction. Predict: what does the current of the pairs do?</span> <span class="then">Then press “Let time run”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">It swings back and forth, 484 million times in a second. The voltage makes one row of clocks run faster than the other, and the current follows the sine of the angle. <span class="more">Read it backwards again: h times the swings in a second, over the voltage, is a charge. It’s 2e, and the lab adds it to your list. Try 2 or 3 μV, and the charge stays the same.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 9:11: a steady voltage</p>
+      </li>
+      <li data-task='{"exp":"one","drive":"V","t":100}' data-guess="Half as fast|Just as fast|Twice as fast" data-right="1" data-why="Half as much gets through, so it swings half as high. But how fast it swings, that’s another question.||A thicker wall slows nothing down, and it speeds nothing up." data-graph>
+        <h3>A thicker wall</h3>
+        <p class="q"><span class="ask">Make the skin of oxide a bit thicker, so that only half as many pairs get through. The battery still holds one microvolt. Predict: how fast does the current swing now?</span> <span class="then">Then press “thicker”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Just as fast, and only half as high. How fast the angle turns depends on the voltage, on e and on h, and on nothing else. <span class="more">No metal, no wall and no temperature is in it. That’s why the world makes its volt with junctions like this one: you count the swings, and that’s the voltage.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 9:11: a steady voltage, and 20:07: what is a volt?</p>
+      </li>
+      <li data-task='{"exp":"loop"}' data-guess="28 nA|56 nA|112 nA" data-right="1" data-why="That’s one junction alone. But the second arm carries some, too.||You squared the sum, as at the two slits. But here, the current is the length of the sum itself.">
+        <h3>Two ways, no flux</h3>
+        <p class="q"><span class="ask">Split the wire into two arms, put a junction into each arm, and join them again. One junction carries up to 28 nA without a voltage. There’s no flux through the loop. Predict: how much can the loop carry?</span> <span class="then">Then press “Turn up the current”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About 56 nA, twice as much as one junction. Both hands point the same way, and one plus one is two. <span class="more">The lab reads 55.5 nA, because one junction carries 27.8 nA, which the lecture rounds to 28. In the picture on the right, the height of each hand is the current in its arm. Your current turns both hands together, until their sum points straight up.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 17:27: two slits, out of metal</p>
+      </li>
+      <li data-task='{"exp":"loop","half":0.5}' data-guess="56 nA|28 nA|Nothing" data-right="2" data-why="That would be so if the flux did nothing. But it turns the two hands against each other.|The second arm doesn’t just drop out. It works against the first one.|">
+        <h3>Half a step</h3>
+        <p class="q"><span class="ask">Now there’s a field, and it sends half as much flux through the loop as one step of the cold ring. Predict: how much can the loop carry without a voltage now?</span> <span class="then">Then press “Turn up the current”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Nothing. The two hands are half a turn apart. Whatever arm a carries forward, arm b carries back. <span class="more">So this is the dark stripe, made out of metal. Even the smallest current brings a voltage.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 17:27: two slits, out of metal</p>
+      </li>
+      <li data-task='{"exp":"loop"}' data-guess="Twice as much, 2h/e|Just as much, h/e|Half as much, h/2e" data-right="2" data-why="Whatever has a larger charge needs less flux for a whole turn, not more.|That would be so if single electrons ran through the arms, one by one. Press “one electron” to see that curve.|" data-graph>
+        <h3>From top to top</h3>
+        <p class="q"><span class="ask">A single electron behind the coil needed a flux of h/e for one whole swing. Turn up the field, and the loop swings, too. Predict: how much flux does the loop need, from one top to the next?</span> <span class="then">Then press “At every field”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Half as much, h/2e. In this loop, that’s a field of 26 μT. <span class="more">Look at your list: one e behind the coil, and 2e in the ring, in the junction and in the loop. One turn always takes h over the charge of whatever runs around. That’s what lectures 24 to 27 have in common.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 17:27: two slits, out of metal, and 22:01: your turn</p>
+      </li>
+      <li data-task='{"exp":"loop","half":0.5,"keep":1}' data-guess="Nothing|14 nA|28 nA" data-right="1" data-why="Two hands only cancel completely if they’re equally long.||That’s the strong arm alone. But the weak arm still takes something away." data-graph>
+        <h3>One weak arm</h3>
+        <p class="q"><span class="ask">One step past the lecture: junction b comes out half as strong. Arm a still carries up to 28 nA, but arm b only 14 nA. Predict: what’s the least that this loop can carry, whatever the field is?</span> <span class="then">Then press “half as strong”, and “At every field”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">14 nA, at half a step: 28 minus 14. And at the most, it’s 42 nA. <span class="more">It’s the same as at two slits of different sizes: the dark stripes aren’t dark any more. So if you want a loop that feels small fields, make both junctions alike. From the least and the most, you can also find out how unequal two real junctions are.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 17:27: two slits, out of metal, and one step further</p>
+      </li>
+      <li data-task='{"exp":"loop","J":60,"view":"volt"}' data-guess="With no flux|With half a step|It’s the same for any flux" data-right="1" data-why="There, the pairs carry the most, and only a little is left for the resistors.||You send the same current. But how much of it the pairs can carry depends on the flux." data-graph>
+        <h3>Read the flux</h3>
+        <p class="q"><span class="ask">Send 60 nA, a bit more than the loop can ever carry. So there’s always a voltage. Predict: with which flux is it the largest?</span> <span class="then">Then press “½” and “1”, or “Turn up the field”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">With half a step. There, the pairs can’t help, so all of the current goes through the resistors: 1.50 μV. With no flux or a whole step, it’s 0.57 μV. <span class="more">So this loop turns a magnetic field into a voltage, and that’s easy to read. It’s called a SQUID. With a coil as large as a coin and a very quiet amplifier, it can feel the field of your brain.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 17:27: two slits, out of metal</p>
+      </li>
+      <li data-task='{"exp":"loop","J":60,"view":"volt"}' data-guess="Not even once|About twice|About a hundred times" data-right="1" data-why="The field of the Earth is weak, but so is one step: 26 μT in this loop.||That would take a loop seven times wider." data-graph>
+        <h3>The field of the Earth</h3>
+        <p class="q"><span class="ask">One more step past the lecture. Your loop is 10 μm across, and it lies in a box that keeps every field out. Now take the lid off. The field of the Earth, about 50 μT, goes straight through the loop. Predict: how many times does the voltage swing up and down?</span> <span class="then">Then press “Turn up the field”, and stop it at 50 μT.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About twice. One step is 26 μT here, and 50 over 26 is 1.9. <span class="more">Now press “20 μm”, and “At every field”: twice as wide is four times the area, so there are four times as many swings. A larger loop feels weaker fields. If you count the swings, you can measure a field with nothing but h, e and a ruler.</span></p></details>
+        <p class="from"><a href="../#lecture-27">Lecture 27</a>, 17:27: two slits, out of metal, and one step further</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="method band" aria-labelledby="how-title">
+    <h2 id="how-title">What the lab does, and what it leaves out</h2>
+    <div>
+      <p><strong>What is put in, and what comes out.</strong> An electron has the charge e, and a pair has 2e. That’s put in. So your list only shows that everything fits together. In nature, it had to be measured. How large a step of flux is, that isn’t put in, and neither are Josephson’s two equations. Around the coil and around the loop, the lab adds up A in small steps, and turns the hands by that. The ring has 32 places, each with one hand for the pairs there. Warm, the heat shakes these hands. Cold, they grow and line up with their neighbours, because pairs hop between them. How strong the heat is, we chose. How many turns the hands make, they find out by themselves. For the junction, it takes two waves and a hop, as lecture 27 does at 2:49. It solves Schrödinger’s equation in small steps of time, and counts the pairs that get across. The wires refill both sides. The energy of the hop is set so that the wall carries what (27.3) says for its resistance. To find the most that gets through without a voltage, it turns the current up and down in ever smaller steps, until it has found the edge.</p>
+      <p><strong>Read the pictures with care.</strong> The clocks show a phase. Only differences count, so the clocks of piece 1 point up. A pair is negative, so along A, its hands turn clockwise. The number w counts these turns. The current is counted from piece 2 to piece 1, against the pairs, because they’re negative. That’s why there are two arrows. In the loop, way a is the lower one, and the field points towards you, as in the lecture. The ball stands for the angle between the rows, and not for a place in the chip. The moving pictures are slowed down a lot, up to about a billion times. In the coil picture, the stripes only show what happens in the middle: their width isn’t to scale. In a warm ring, the lab shows no pairs, because there are hardly any.</p>
+      <p><strong>Left out:</strong> heat and tunneling in the junctions. They would shake the ball. With the resistor of 50 Ω beside it, the voltage would come a bit before 28 nA, and the corner in the graph would be round. Without the resistor, this small junction would jump long before 28 nA, as lecture 27 says at 13:08. The junctions are also small capacitors, but with this resistor, that hardly matters. A voltage could break pairs, but only above 360 μV. The current of the loop makes a flux of its own, less than a thousandth of a step, and the lab leaves it out. In the thick ring, that’s different: there, it counts, and the lab puts it in. The field from outside is the same everywhere. A real flat ring also has a field around its outside, where it comes back. So in the real test with electrons, the magnet was bent into a ring and covered, and nothing came out (<a href="../#lecture-24">lecture 24</a>, 13:26). The lab leaves that field out when the cold ring stands in the place of the coil. Cheat sheets: <a href="../Video_24_A_Magnetic_Field_You_Never_Touch_cheat_sheet.pdf">24</a>, <a href="../Video_26_Superconductors_cheat_sheet.pdf">26</a> and <a href="../Video_27_The_Josephson_Junction_cheat_sheet.pdf">27</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p>Part of <a href="../">Applied Quantum Mechanics</a>, a lecture course in 30 videos by Professor Nano. SI units throughout.</p>
+  <p><a href="./">All labs</a><a href="https://professornano.me">professornano.me</a></p>
+</footer>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/lab-kit.js"></script>
+<script src="../assets/loop-engine.js"></script>
+<script src="../assets/loop-lab.js"></script>
+</body>
+</html>

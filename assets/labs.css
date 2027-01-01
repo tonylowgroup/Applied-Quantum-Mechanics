@@ -30,7 +30,7 @@ nav.wide{position:static;padding-inline:var(--side)}
 .view{display:grid;gap:4px}
 .lab canvas{display:block;width:100%;touch-action:pan-y}
 #space{height:clamp(236px,calc(56vh - 206px),430px);user-select:none;-webkit-user-select:none}
-.lab[data-exp=fit] #space{cursor:ns-resize}:is(.lab[data-exp=layer],.slits) #space,.slits #curve{cursor:ew-resize}
+.lab[data-exp=fit] #space{cursor:ns-resize}:is(.lab[data-exp=layer],.slits) #space,:is(.slits,.loops) #curve{cursor:ew-resize}
 #curve{height:clamp(140px,19vh,240px)}
 #chain{height:136px}
 .under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 16px;min-height:32px}
@@ -71,9 +71,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .reads td{text-align:right;font-weight:750;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .reads .one td{color:var(--blue);font-size:17px;font-weight:800}
 .reads .two td{color:var(--violet);font-size:17px;font-weight:800}
-.reads .fit td{color:#7fe0ca}.reads .zero td{color:#ff8090}
+.reads .fit td{color:#7fe0ca}.reads .pair td{color:#ef8fd0}.reads .zero td{color:#ff8090}
 .set details{margin:0}
 .set details[open]{display:grid;gap:8px}
+.charges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.charges span{padding:3px 2px 4px;border:1.5px solid var(--rule);border-radius:8px;color:var(--soft);font-size:14px;line-height:1.25;text-align:center}
+.charges b{display:block;color:#7fe0ca;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.charges .here{border-color:var(--line)}
 .set .small{margin:0;color:var(--soft);font-size:14px;line-height:1.35}
 .set details>*+*{margin-top:9px}
 summary{cursor:pointer;color:var(--amber);min-height:30px;padding:3px 0;width:fit-content;font-weight:700}
