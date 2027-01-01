@@ -1,4 +1,4 @@
-// Lab 1: the physics. One electron in a layer of a crystal, solved step by step. No formula for a level, a shift or a jump
+// Lab 2: the physics. One electron in a layer of a crystal, solved step by step. No formula for a level, a shift or a jump
 // is used here, so that the page can compare the results with the equations of the lectures.
 // Lengths in nm, energies in meV, times in ps, fields in mV on each nm. x is measured from the middle of the well.
 const WellEngine = (() => {

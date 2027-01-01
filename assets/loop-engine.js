@@ -1,4 +1,4 @@
-// Lab 3: the physics. A coil between two ways, a ring that's cooled, one junction, and a loop with two junctions.
+// Lab 5: the physics. A coil between two ways, a ring that's cooled, one junction, and a loop with two junctions.
 //
 // There is no flux quantum in here, and Josephson's two equations aren't in here either. The lab knows three things. A field turns
 // a hand by q/ħ times the sum of A along its way (lecture 24, 24.2). All the pairs of one piece of superconductor share one wave,
