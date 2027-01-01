@@ -12,8 +12,9 @@ const LabKit = (() => {
   const fixed = (v, d) => { const t = v.toFixed(d); return neat(Number(t) ? t : t.replace('-', '')); };    // always d digits
   const sig = v => { const a = Math.abs(v); return fixed(v, a >= 99.95 ? 1 : a >= 9.995 ? 1 : 2); };     // energies: 168.4, 56.1, 1.92
   const percent = (v, d = 1) => (v > 1e-8 && v < 0.5 * 10 ** (-d - 2) ? '< ' + plain(10 ** -d, d) : plain(v * 100, d)) + '%';
+  const again = ['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
   const number = text => { // also 1/2 and ½
-    const t = text.trim().replace(',', '.').replace('−', '-').replace(/½|¼|¾/, c => ({ '½': '.5', '¼': '.25', '¾': '.75' })[c]), [a, b] = t.split('/').map(parseFloat); return b ? a / b : a;
+    const s = text.trim(), t = (/^[1-9]\d{0,2}([, ]\d{3})+(\.\d+)?$/.test(s) ? s.replace(/[, ]/g, '') : s).replace(',', '.').replace('−', '-').replace(/½|¼|¾/, c => ({ '½': '.5', '¼': '.25', '¾': '.75' })[c]), [a, b] = t.split('/').map(parseFloat); return b ? a / b : a;
   };
 
   // ---------- Page
@@ -57,7 +58,7 @@ const LabKit = (() => {
   function axes(p, [a, b], [lo, hi], { xs, ys, xname, yname, xshow = v => plain(v), yshow = v => plain(v) }) {
     const { g, w, h, small } = p, x0 = small ? 46 : 58, x1 = w - 14, y0 = h - 24, y1 = 24, X = v => x0 + (x1 - x0) * (v - a) / (b - a), Y = v => y0 - (y0 - y1) * (v - lo) / (hi - lo);
     for (const v of ys) { stroke(g, v ? INK.rule : '#6d717b', v ? 1 : 1.4, [[x0, Y(v)], [x1, Y(v)]]); say(g, yshow(v), x0 - 8, Y(v) + 5, { color: INK.soft, size: 13, align: 'right', weight: 500 }); }
-    let edge = -99; const wide = say(g, xname, x1, h - 6, { color: INK.soft, size: 13, align: 'right', weight: 500 }); for (const v of xs) { const x = X(v), t = xshow(v); if (x - edge < 30 || x > x1 - wide - 16) continue; stroke(g, '#6d717b', 1, [[x, y0], [x, y0 + 4]]); say(g, t, x, h - 6, { color: INK.soft, size: 13, align: 'center', weight: 500 }); edge = x; }
+    let edge = -99; const wide = say(g, xname, x1, h - 6, { color: INK.soft, size: 13, align: 'right', weight: 500 }); for (const v of xs) { const x = X(v), t = xshow(v); if (x - edge < 30 || xname && x > x1 - wide - 16) continue; stroke(g, '#6d717b', 1, [[x, y0], [x, y0 + 4]]); say(g, t, Math.min(x, w - 12), h - 6, { color: INK.soft, size: 13, align: 'center', weight: 500 }); edge = x; }
     say(g, yname, x0 - 8 > 0 ? 4 : 0, 13, { color: INK.soft, size: 13, weight: 500 }); return { ...p, X, Y, x0, x1, y0, y1 };
   }
 
@@ -122,9 +123,9 @@ const LabKit = (() => {
     $('task-fold').addEventListener('click', () => fold(!$('task').classList.contains('shut')));
     tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); }));
     let back = [0, -1];                                                   // a reload keeps the experiment, so it keeps the task, too
-    try { const k = performance.getEntriesByType('navigation')[0]?.type, x = (sessionStorage.getItem(tab) || '').split(' ').map(Number); if ((k === 'reload' || k === 'back_forward') && tasks[x[0]]) back = x; } catch { /* then start with the first one */ }
+    try { const x = (sessionStorage.getItem(tab) || '').split(' ').map(Number); if (again && tasks[x[0]]) back = x; } catch { /* then start with the first one */ }
     ready = back[1]; showTask(back[0]); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
   }
 
-  return { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, axes, writeSheet, drag, taskBar };
+  return { $, INK, again, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, axes, writeSheet, drag, taskBar };
 })();
