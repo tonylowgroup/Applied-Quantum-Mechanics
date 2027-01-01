@@ -103,8 +103,11 @@ elif online:
     intro = f'Lecture{"s" if len(online) > 1 else ""} {numbers(online)} {"are" if len(online) > 1 else "is"} on YouTube. The others follow. Their cheat sheets are already here.'
 else:
     intro = 'The videos are on their way to YouTube, and each one gets its link here. The cheat sheets are ready now.'
+if online: intro += ' Got a question? <a href="#pico">Ask Pico</a> under the video.'
+ask = 'Post your question in the comments under the video, and Pico will answer you there.' if online else 'Once a video is on YouTube, post your question in the comments under it, and Pico will answer you there.'
 start = f'<a class="btn" href="{watch(1)}">Watch lecture 1</a><a class="btn line" href="#lectures">See all 30 lectures</a><a class="btn line" href="#cheat-sheets">Get the cheat sheets</a>' if watch(1) else \
         '<a class="btn" href="#videos">See what’s coming</a><a class="btn line" href="#lectures">All 30 lectures</a><a class="btn line" href="#cheat-sheets">Get the cheat sheets</a>'
+pick = '\n      <p class="go"><a class="btn" href="#videos">Pick a video and ask</a></p>' if online else ''
 menu = '<a href="#cheat-sheets">Cheat sheets</a><a href="#lectures">Lectures</a>' + ('<a href="#homework">Homework</a>' if sets else '') + ('<a href="labs/">Labs</a>' if LABS else '')
 hw = ''
 if sets:
@@ -161,6 +164,22 @@ page = f'''<!DOCTYPE html>
     <div class="try">
       <div><button id="close" type="button" aria-pressed="false">Close one slit</button><button id="again" type="button">Start again</button></div>
       <p><b id="count">0</b> electrons so far, one at a time. Each one makes a single dot. The wave behind the wall says how likely each place is. Drag a slit up or down, and see what the stripes do.</p>
+    </div>
+  </section>
+
+  <section class="pico band" id="pico">
+    <img src="images/pico.svg" width="548" height="700" alt="Pico, a small round character with arrows for hair, round blue glasses, a plus sign for a nose, and a pencil almost as tall as he is">
+    <div>
+      <h2>Meet Pico, Professor Nano’s TA</h2>
+      <p class="lead">Is a step unclear, or do you wonder “what if”? {ask}</p>
+      <p>Pico is the course’s AI teaching assistant. Any question about the lecture is welcome, also a basic one. If you’re stuck, somebody else is too. It helps if you give the minute in the video and say what you expected to happen.</p>{pick}
+      <h3>Why is he called Pico?</h3>
+      <p>Pico means a trillionth, and nano means a billionth. So a pico is a thousand times smaller than a nano: the right size for Professor Nano’s assistant. See how far light gets in each:</p>
+      <dl>
+        <div><dt>1 nanosecond, 10<sup>−9</sup> s</dt><dd>30 cm</dd></div>
+        <div><dt>1 picosecond, 10<sup>−12</sup> s</dt><dd>0.3 mm</dd></div>
+      </dl>
+      <p class="note">Pico can make mistakes, so say so in the comments if an answer looks wrong. If he isn’t sure, he asks Professor Nano first. Comments are public: please leave out grades and private details.</p>
     </div>
   </section>
 
@@ -236,6 +255,16 @@ $$
 - **What you take away:** a cheat sheet for each video, and eight problems with worked solutions, free to download here.
 
 **[Course website]({SITE})** · [Cheat sheets](#cheat-sheets){" · [Homework](#homework)" if sets else ""}{" · [Labs](#labs)" if LABS else ""} · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
+
+## Meet Pico, Professor Nano's TA
+
+<img src="images/pico.png" width="220" alt="Pico, a small round character with arrows for hair, round blue glasses, a plus sign for a nose, and a pencil almost as tall as he is">
+
+Pico is the course's AI teaching assistant. Is a step unclear, or do you wonder "what if"? {ask} It helps if you give the minute in the video and say what you expected to happen.
+
+**Why "Pico"?** Pico means a trillionth, and nano means a billionth. So a pico is a thousand times smaller than a nano: the right size for Professor Nano's assistant. In a nanosecond, light travels 30 cm. In a picosecond, it travels 0.3 mm.
+
+Pico can make mistakes, so say so in the comments if an answer looks wrong. If he isn't sure, he asks Professor Nano first. Comments are public: please leave out grades and private details.
 
 ## Cheat sheets
 

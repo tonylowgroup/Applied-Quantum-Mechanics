@@ -47,6 +47,14 @@ nav span a{margin-left:clamp(14px,2.4vw,30px)}
 .try{justify-self:end;max-width:470px;background:var(--bg);border-radius:14px;padding:16px 20px;font-size:15px;color:var(--soft);line-height:1.45}
 
 
+.pico{background:#1c2a45;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:32px clamp(32px,6vw,90px);align-items:center}
+.pico img{width:100%;max-width:400px;justify-self:center}
+.pico h3{margin-top:36px;font-size:23px}
+.pico dl{display:flex;flex-wrap:wrap;gap:16px 48px;margin:20px 0 0}
+.pico dt{color:#c3cbda;font-size:15px}
+.pico dd{margin:0;font-size:32px;font-weight:850;line-height:1.2;color:var(--amber)}
+.pico sup{line-height:0}
+.pico .note{margin-top:26px;color:#c3cbda;font-size:15px}
 .first{background:#23252a}
 .first img{border-radius:12px}
 .watch{display:block;color:var(--ink);text-decoration:none}
@@ -109,7 +117,8 @@ footer p:last-child{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:end
 @media(max-width:820px){
   .homework ol,.lab-home{grid-template-columns:minmax(0,1fr)}
   .part .tex{font-size:14px}
-  .cards,footer,.chart{grid-template-columns:minmax(0,1fr)}
+  .cards,footer,.chart,.pico{grid-template-columns:minmax(0,1fr)}
+  .pico img{max-width:250px}
   footer p:last-child{justify-content:start}
   .hero{min-height:0;gap:0;padding-top:32px;padding-bottom:28px}
   .intro{max-width:none}

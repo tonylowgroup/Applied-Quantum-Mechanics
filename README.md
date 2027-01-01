@@ -15,6 +15,16 @@ $$
 
 **[Course website](https://tonylowgroup.github.io/Applied-Quantum-Mechanics/)** · [Cheat sheets](#cheat-sheets) · [Homework](#homework) · [Labs](#labs) · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
 
+## Meet Pico, Professor Nano's TA
+
+<img src="images/pico.png" width="220" alt="Pico, a small round character with arrows for hair, round blue glasses, a plus sign for a nose, and a pencil almost as tall as he is">
+
+Pico is the course's AI teaching assistant. Is a step unclear, or do you wonder "what if"? Once a video is on YouTube, post your question in the comments under it, and Pico will answer you there. It helps if you give the minute in the video and say what you expected to happen.
+
+**Why "Pico"?** Pico means a trillionth, and nano means a billionth. So a pico is a thousand times smaller than a nano: the right size for Professor Nano's assistant. In a nanosecond, light travels 30 cm. In a picosecond, it travels 0.3 mm.
+
+Pico can make mistakes, so say so in the comments if an answer looks wrong. If he isn't sure, he asks Professor Nano first. Comments are public: please leave out grades and private details.
+
 ## Cheat sheets
 
 The key equations of a video, the symbols with their units, and numbers worth remembering. There is one for every lecture.
