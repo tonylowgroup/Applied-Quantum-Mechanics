@@ -72,7 +72,7 @@ const LabKit = (() => {
       eq.lines.forEach((l, k) => {
         let ln = li.children[k + 1]; if (!ln) { ln = document.createElement('div'); ln.className = 'ln'; ln.innerHTML = '<div class="tex"></div><output class="res"></output><output class="chip"></output><div class="how"></div>'; li.append(ln); }
         const [t, res, chip, how] = ln.children; if (ln.dataset.code !== l.code) { ln.dataset.code = l.code; ln.classList.remove('wide'); tex(t, l.code); }
-        put(res, l.res); put(chip, l.got === null ? l.wait || 'not yet' : l.got); chip.className = 'chip' + (l.got === null ? ' none' : l.same ? ' same' : l.ok ? ' ok' : ''); put(how, l.how || ''); how.hidden = !l.how;
+        put(res, l.res); put(chip, l.got === null ? l.wait || 'not yet' : l.got); chip.className = 'chip' + (l.got === null ? ' none' : l.same ? ' same' : l.ok ? ' ok' : ''); chip.hidden = l.got === ''; put(how, l.how || ''); how.hidden = !l.how;
         if (!ln.classList.contains('wide') && t.scrollWidth > t.clientWidth + 1) ln.classList.add('wide');
       });
     });
@@ -93,7 +93,7 @@ const LabKit = (() => {
   // them. `setUp` gets a task's settings. A prediction sets the lab up too, but only the first time, so that no work is lost.
   function taskBar(setUp) {
     const tasks = [...$('tries').children], html = (id, x) => { $(id).innerHTML = x; };
-    let task = 0, ready = -1;                                             // the task that the lab is set up for
+    let task = 0, ready = -1; const tab = 'task ' + location.pathname, note = () => { try { sessionStorage.setItem(tab, task + ' ' + ready); } catch { /* not allowed in some frames */ } };                                             // the task that the lab is set up for
     const answer = open => {
       $('task-a').hidden = !open; $('task-check').setAttribute('aria-expanded', open); put($('task-check'), open ? 'Hide the answer' : 'Check your answer'); $('task-guess').classList.toggle('checked', open); $('task').classList.toggle('open', open);
       const li = tasks[task], mine = [...$('task-guess').children].findIndex(b => b.getAttribute('aria-pressed') === 'true'), why = mine < 0 || mine === +li.dataset.right ? '' : (li.dataset.why || '').split('|')[mine]; $('task-a').querySelector('.why')?.remove();
@@ -107,9 +107,9 @@ const LabKit = (() => {
       const rest = $('task-a').querySelector('.more'), show = document.createElement('button');
       if (rest) { show.type = 'button'; show.className = 'read-on'; show.textContent = 'Read on'; rest.hidden = true; rest.before(show); show.addEventListener('click', () => { rest.hidden = false; show.remove(); reveal(); }); }     // the picture stays in view until more is asked for
       html('task-guess', guess.split('|').map((x, k) => `<button type="button" aria-pressed="false"${k === +right ? ' data-right' : ''}>${x}</button>`).join(''));
-      $('task-prev').disabled = !j; $('task-next').disabled = j === tasks.length - 1; answer(false);
+      $('task-prev').disabled = !j; $('task-next').disabled = j === tasks.length - 1; note(); answer(false);
     };
-    const begin = () => { ready = task; $('task').classList.add('set-up'); setUp(JSON.parse(tasks[task].dataset.task)); show(); };
+    const begin = () => { ready = task; note(); $('task').classList.add('set-up'); setUp(JSON.parse(tasks[task].dataset.task)); show(); };
     const show = () => { (matchMedia('(max-width: 680px)').matches && $('picture') || $('bench')).scrollIntoView({ behavior: 'instant' }); reveal(); };
     const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => { // the graph may be hidden behind the task. Then move up, but keep the picture, unless the graph has the answer
       const at = id => $(id).getBoundingClientRect(), over = at('curve').bottom + 6 - $('task').parentNode.getBoundingClientRect().top, room = 'graph' in tasks[task].dataset ? over : at('picture').top - 4; if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: 'instant' });
@@ -121,7 +121,9 @@ const LabKit = (() => {
     $('task-next').addEventListener('click', () => showTask(task + 1));
     $('task-fold').addEventListener('click', () => fold(!$('task').classList.contains('shut')));
     tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); }));
-    showTask(0); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
+    let back = [0, -1];                                                   // a reload keeps the experiment, so it keeps the task, too
+    try { const k = performance.getEntriesByType('navigation')[0]?.type, x = (sessionStorage.getItem(tab) || '').split(' ').map(Number); if ((k === 'reload' || k === 'back_forward') && tasks[x[0]]) back = x; } catch { /* then start with the first one */ }
+    ready = back[1]; showTask(back[0]); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
   }
 
   return { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, axes, writeSheet, drag, taskBar };
