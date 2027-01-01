@@ -2,7 +2,7 @@
 // equations to compare with.
 (() => {
   const { $, INK, plain, fixed, number, put, fill, sheet, stroke, area, dot, arrow, say, ticks, drag, axes } = LabKit, S = LoopEngine;
-  const start = { exp: 'coil', flux: 0, core: 'coil', w: 0, B: 45, D: 10, drive: 'I', I: 0, V: 1, wall: 1, Bl: 0, J: 0, weak: 1, t: 0 };
+  const start = { exp: 'coil', flux: 0, core: 'coil', w: 0, B: 45, D: 10, drive: 'I', I: 0, V: 1, wall: 1, Bl: 0, J: 0, weak: 1, view: 'most', t: 0 };
   const s = { ...start }, still = matchMedia('(prefers-reduced-motion: reduce)'), TURN = 2 * Math.PI, TEAL = '#5fd0b8', GOLD = INK.amber, METAL = '#4a505c', EDGE = '#8d939d', NS = 10, STAGES = 120;      // NS: how long the battery run takes, in ns
   const is = (...list) => list.includes(s.exp), cap = (v, a, b) => Math.min(b, Math.max(a, v)), h_e = S.H / S.E, h_2e = S.H / (2 * S.E);
   let show = { eq: false, small: false, big: false, warm: false, plain: false, one: false }, playing = false, dirty = true, raf = 0, last = 0, eqTimer = 0, seed = 1, queue = [], spin = 0, spinEnd = 0, found = {};
@@ -11,12 +11,12 @@
   const KNOBS = {
     flux: { min: 0, max: 9, step: 0.05, show: v => plain(v, 2) }, B: { min: 0, max: 80, step: 1, show: v => plain(v, 1) }, I: { min: 0, max: 60, step: 0.5, show: v => plain(v, 1) },
     V: { min: 0, max: 3, step: 0.05, show: v => plain(v, 2) }, Bl: { min: 0, max: 80, step: 0.5, show: v => plain(v, 1) }, J: { min: 0, max: 80, step: 0.5, show: v => plain(v, 1) } };
-  const seen = { coil: new Uint8Array(181), wall1: new Uint8Array(121), wall2: new Uint8Array(121) }, dots = { ring: [], loop: [] };                    // what the pen has drawn so far
+  const seen = { coil: new Uint8Array(181), wall1: new Uint8Array(121), wall2: new Uint8Array(121) }, dots = { ring: [], loop: [], volt: [] };                    // what the pen has drawn so far
   const wallName = () => 'wall' + s.wall, BIN = { flux: 0.05, I: 0.5 };
   function pen(key, a, b) { const list = key === 'flux' ? seen.coil : key === 'I' ? seen[wallName()] : null; if (!list) return; const i = Math.round(a / BIN[key]), j = Math.round(b / BIN[key]); for (let k = Math.min(i, j); k <= Math.max(i, j); k++) list[k] = 1; }
   function set(key, v, drawn) { // drawn: the knob has moved there, so the pen draws all the way
     const k = KNOBS[key]; if (k) { if (!Number.isFinite(v)) return refresh(); v = cap(v, k.min, k.max); }
-    if (k) pen(key, drawn && !(key === 'flux' && s.core === 'ring') ? s[key] : v, v); if (key === 'flux') s.core = 'coil'; if (['B', 'D'].includes(key) && s[key] !== v && is('ring')) { s.t = 0; playing = false; } s[key] = v; refresh();
+    if (k) pen(key, drawn && !(key === 'flux' && s.core === 'ring') ? s[key] : v, v); if (key === 'flux') s.core = 'coil'; if (['B', 'D'].includes(key) && s[key] !== v && is('ring')) { s.t = 0; playing = false; } const was = s[key]; s[key] = v; if (key === 'Bl' && s.view === 'volt' && drawn && Math.abs(v - was) < 30) between(was, v); refresh();
   }
 
   // ---------- What the engine has worked out, kept as long as nothing changes
@@ -30,7 +30,7 @@
   const wall = () => S.single(1 / s.wall), arms = (Bl = s.Bl) => S.loop(Bl * uT, width(), s.weak), hops = () => is('loop') ? arms() : wall(), sent = () => (is('loop') ? s.J : s.I) * nA;
   const hopKey = () => is('loop') ? ['l', s.Bl, s.D, s.weak].join() : 'w' + s.wall, meterAt = (I = sent()) => once('meter', hopKey() + '|' + I, () => S.meter(hops(), I)), top = () => once('top', hopKey(), () => S.most(hops()));
   const battery = () => keep('battery', [s.V, s.wall].join(), () => S.run(wall(), { V: s.V * 1e-6, time: NS * 1e-9, every: 2 })), swing = () => { const b = battery(); return b[Math.round(s.t / 100 * (b.length - 1))]; };
-  const wheel = () => keep('wheel', hopKey() + sent(), () => { const m = meterAt(), T = 1 / m.turns; return { T, list: S.run(hops(), { I: sent(), phi: m.phi, time: T, every: Math.max(1, Math.round(T / S.STEP / 400)) }) }; });      // one whole turn, for the moving picture
+  const wheel = () => keep('wheel', hopKey() + sent(), () => { const m = meterAt(), T = 1 / m.turns, dt = Math.min(5e-11, Math.max(S.STEP, T / 4000)); return { T, list: S.run(hops(), { I: sent(), phi: m.phi, time: T, dt, every: Math.max(1, Math.round(T / dt / 400)) }) }; });      // one whole turn, for the moving picture
   const held = () => is('one') && s.drive === 'V';
   // The moment that the picture shows: voltage, current of the pairs, and the angle between the two pieces
   function moment() {
@@ -38,7 +38,10 @@
     const m = meterAt(); if (!m.turns) return { volts: m.volts, mean: m.volts, through: S.counted(S.start(m.phi), hops()), phi: m.phi, runs: false };
     const { T, list } = wheel(), f = spin % 1, [, volts, through, phi] = list[Math.min(list.length - 1, Math.floor(f * list.length))]; return { volts, mean: m.volts, through, phi, runs: true, T };
   }
-  const lean = j => 2 * S.E / S.HBAR * j.along, through = (phi, j) => S.counted(S.start(phi), [j]);                                      // the part of A in the angle of a junction, and the current through it alone
+  const folded = a => a - TURN * Math.round(a / TURN), lean = j => 2 * S.E / S.HBAR * j.along, through = (phi, j) => S.counted(S.start(phi), [j]);                                      // the part of A in the angle of a junction, and the current through it alone
+
+  const volt = (B = s.Bl) => { if (!dots.volt.some(d => d.B === B && d.D === s.D && d.weak === s.weak && d.J === s.J)) dots.volt.push({ B, D: s.D, weak: s.weak, J: s.J, volts: S.meter(arms(B), s.J * nA).volts }); };
+  const between = (a, b) => { const d = s.D > 15 ? 0.5 : 1; for (let B = Math.ceil(Math.min(a, b) / d) * d; B <= Math.max(a, b); B += d) volt(B); volt(b); };
 
   // ---------- What the lab has measured: one swing, and so the charge
   const vertex = (xs, ys) => { // the top of a parabola through some points
@@ -50,19 +53,19 @@
     let k = j; while (k < list.length - 1 && list[k + 1][1] >= list[k][1]) { if (list[k + 1][0] - list[k][0] > gap) return null; k++; } if (k >= list.length - 1) return null;
     const high = list[k][1], low = list[j][1], near = list.filter(([x, y], i) => Math.abs(i - k) <= 12 && y > high - 0.2 * (high - low) && Math.abs(x - list[k][0]) < 0.4 * list[k][0]); return near.length < 3 ? null : vertex(near.map(p => p[0]), near.map(p => p[1]));
   }
-  const mine = kind => dots[kind].filter(d => d.D === s.D && (kind === 'ring' || d.weak === s.weak)).sort((a, b) => a.B - b.B);
+  const mine = kind => dots[kind].filter(d => d.D === s.D && (kind === 'ring' || d.weak === s.weak) && (kind !== 'volt' || d.J === s.J)).sort((a, b) => a.B - b.B);
   function measure() {
     if (is('coil')) { const list = []; for (let j = 0; j < 181 && seen.coil[j]; j++) list.push([j * BIN.flux * 1e-15, bright(j)]); const p = firstTop(list, 1e-16); if (p) found.coil = p; return p; }
-    if (is('ring')) { let a = 0, b = 0; for (const d of mine('ring')) { a += d.flux * d.turns; b += d.turns ** 2; } if (b) found.ring = a / b; return b ? a / b : null; }
-    if (is('one')) { const m = moment(); let f = null; if (held()) { const [t, , , phi] = swing(); if (phi >= TURN) f = phi / TURN / t; } else if (m.runs) f = meterAt().turns; if (f) found.one = m.mean / f; return f; }
-    const p = firstTop(mine('loop').map(d => [d.B, d.most]), 2.1); if (p) found.loop = p * uT * area_(); return p;
+    if (is('ring')) { let a = 0, b = 0; const l = mine('ring'); for (const d of l) { a += d.flux * d.turns; b += d.turns ** 2; } if (l.length < 10 || !b) return null; return found.ring = a / b; }                 // a staircase needs some dots
+    if (is('one')) { const m = moment(); let f = null; if (held()) { const [t, , , phi] = swing(); if (phi >= TURN || s.t >= 100 && phi > 0.1) f = phi / TURN / t; } else if (m.runs) f = meterAt().turns; if (f) found.one = m.mean / f; return f; }
+    const p = firstTop(s.view === 'volt' ? mine('volt').map(d => [d.B, -d.volts]) : mine('loop').map(d => [d.B, d.most]), 2.1); if (p) found.loop = p * uT * area_(); return p;
   }
   const carries = kind => found[kind] ? fixed(S.H / found[kind] / S.E, 2) + ' e' : '?';
 
   // ---------- Showing the settings, the readings and the note
   const press = (list, on) => { for (const b of document.querySelectorAll(list)) b.setAttribute('aria-pressed', on(b)); };
-  const wb = v => fixed(v * 1e15, 2) + ' × 10⁻¹⁵ Wb', uV = v => fixed(v * 1e6, 2) + ' μV', amp = v => fixed(v * 1e9, 1) + ' nA', deg = (v, d = 0) => fixed(v / TURN * 360, d) + '°', hertz = f => f >= 1e9 ? fixed(f / 1e9, 2) + ' billion' : fixed(f / 1e6, f < 9.95e6 ? 1 : 0) + ' million', near = (a, b) => Math.abs(a - b) < 1e-3 * Math.max(1, Math.abs(b));
-  const stage = () => { const f = frame_(); return s.t === 0 ? 'warm, field on' : f.cold < 0.02 ? 'warm, field on' : f.cold < 1 ? 'cooling' : f.field > 0.999 ? 'cold, field on' : f.field > 0 ? 'field going off' : 'cold, field off'; };
+  const wb = v => fixed(v * 1e15, 2) + ' × 10⁻¹⁵ Wb', uV = v => v && Math.abs(v) < 0.995e-7 ? fixed(v * 1e9, 0) + ' nV' : fixed(v * 1e6, 2) + ' μV', amp = v => fixed(v * 1e9, 1) + ' nA', deg = (v, d = 0) => fixed(v / TURN * 360, d) + '°', hertz = f => f >= 1e9 ? fixed(f / 1e9, 2) + ' billion' : fixed(f / 1e6, f < 9.95e6 ? 1 : 0) + ' million', near = (a, b) => Math.abs(a - b) < 1e-3 * Math.max(1, Math.abs(b));
+  const stage = () => { const f = frame_(); return s.t === 0 ? 'warm, field on' : f.cold < 0.02 ? 'warm, field on' : f.cold <= 0.95 ? 'cooling' : f.field > 0.999 ? 'cold, field on' : f.field > 0 ? 'field going off' : 'cold, field off'; };
   const share = () => is('coil') ? flux() * 1e15 / 9 : is('loop') ? s.J / 80 : is('one') && !held() ? s.I / 60 : s.t / 100;                       // where the slider at the foot stands
   function showSettings() {
     $('lab').dataset.exp = s.exp; const mode = s.exp === 'one' ? 'one-' + s.drive : s.exp;
@@ -70,10 +73,10 @@
     for (const [k, q] of Object.entries(KNOBS)) { const bar = $(k + '-r'), input = $(k); bar.min = q.min; bar.max = q.max; bar.step = q.step; const v = k === 'flux' ? flux() * 1e15 : s[k]; bar.value = v; fill(bar); if (document.activeElement !== input) input.value = q.show(v); }
     const at = is('loop') ? s.Bl * uT * area_() / h_2e : 0;
     press('.shapes button', b => b.dataset.exp === s.exp); press('[data-flux]', b => s.core === 'coil' && near(s.flux * 1e-15 / h_e, +b.dataset.flux)); press('[data-w]', b => s.core === 'ring' && +b.dataset.w === s.w); press('[data-D]', b => +b.dataset.d === s.D);
-    press('[data-drive]', b => b.dataset.drive === s.drive); press('[data-wall]', b => +b.dataset.wall === s.wall); press('[data-step]', b => near(at, +b.dataset.step)); press('[data-weak]', b => +b.dataset.weak === s.weak); press('[data-send]', b => +b.dataset.send === s.J); press('[data-show]', b => show[b.dataset.show]);
+    press('[data-drive]', b => b.dataset.drive === s.drive); press('[data-wall]', b => +b.dataset.wall === s.wall); press('[data-step]', b => near(at, +b.dataset.step)); press('[data-weak]', b => +b.dataset.weak === s.weak); press('[data-view]', b => b.dataset.view === s.view); press('[data-show]', b => show[b.dataset.show]);
     put($('go'), playing ? 'Pause' : is('coil') ? 'Turn up the flux' : is('ring') ? s.t >= 100 ? 'Cool it once more' : 'Cool the ring' : held() ? 'Let time run' : 'Turn up the current'); $('space-note').setAttribute('aria-live', playing ? 'off' : 'polite');
     const bar = $('clock'), v = 100 * share(); bar.value = v * 10; bar.style.setProperty('--from', '0%'); bar.style.setProperty('--at', v + '%');
-    put($('clock-out'), is('coil') ? wb(flux()) : is('ring') ? stage() : held() ? fixed(s.t / 100 * NS, 2) + ' ns' : amp(sent())); $('clock').setAttribute('aria-valuetext', $('clock-out').textContent); $('many').hidden = $('wipe').hidden = !is('ring', 'loop'); put($('many'), is('ring') ? 'At 40 fields' : 'At every field'); $('many').disabled = queue.length > 0; $('wipe').disabled = !(is('ring') ? dots.ring : dots.loop).length;
+    put($('clock-out'), is('coil') ? wb(flux()) : is('ring') ? stage() : held() ? fixed(s.t / 100 * NS, 2) + ' ns' : amp(sent())); $('clock').setAttribute('aria-valuetext', $('clock-out').textContent); $('many').hidden = $('wipe').hidden = !is('ring', 'loop'); put($('many'), is('ring') ? 'At 40 fields' : 'At every field'); $('many').disabled = queue.length > 0; $('wipe').disabled = !(is('ring') ? dots.ring : s.view === 'volt' ? dots.volt : dots.loop).length; $('of-most').hidden = s.view !== 'most'; $('of-volt').hidden = s.view !== 'volt'; document.querySelector('[data-show="one"]').hidden = !is('loop') || s.view === 'volt';
     put($('found'), 'The charge: h over one swing, or one step'); for (const k of ['coil', 'ring', 'one', 'loop']) { put($('q-' + k), carries(k)); $('q-' + k).parentNode.classList.toggle('here', s.exp === k); }
   }
   function rows(list) { const html = list.map(([a, b, c = '']) => `<tr class="${c}"><th scope="row">${a}</th><td>${b}</td></tr>`).join(''), t = $('reads').tBodies[0]; if (t.dataset.now !== html) { t.dataset.now = html; t.innerHTML = html; } }
@@ -85,7 +88,7 @@
       put($('space-note'), s.core === 'ring' ? `A cold ring stands in the place of the coil. It holds ${s.w ? s.w + (s.w > 1 ? ' steps' : ' step') + ' of flux' : 'no flux'}. The middle of the screen is ${sq > 3.5 ? 'bright' : sq < 0.5 ? 'dark' : 'in between'}.` : !f ? 'No flux yet. Both hands are in step, and the middle is bright.' : `The electron never touches the field, but its two hands turn. The middle of the screen is ${sq > 3.5 ? 'bright' : sq < 0.5 ? 'dark' : 'in between'}.`);
     } else if (is('ring')) {
       const f = frame_(), r = ring(), done = s.t >= 100, sure = f.cold > 0.95;
-      rows([['Flux through the warm ring', wb(S.inside(s.B * uT, width()))], ['Turns of the hands', sure ? r.turns : 'no order yet', 'pair'], [done ? 'Flux that has stayed' : 'Flux in the hole now', wb(f.flux), 'fit'], ['One step, from your dots', got ? wb(got) : 'not seen yet']]);
+      rows([['Flux through the warm ring', wb(S.inside(s.B * uT, width()))], ['Turns of the hands', sure ? r.turns : 'no order yet', 'pair'], [done ? 'Flux that has stayed' : 'Flux in the hole now', wb(f.flux), 'fit'], ['One step, from your dots', got ? wb(got) : 'needs 10 dots']]);
       put($('space-note'), s.t === 0 ? 'The ring is warm. The field goes right through it.' : f.cold < 0.02 ? 'Still warm. There are no pairs yet.' : !sure ? 'It’s getting cold. The pairs come together, and their hands line up.' : f.field > 0.999 ? `Cold. Now all the pairs share one wave, and the metal pushes the field out.${r.turns ? ` The hands turn ${r.turns === 1 ? 'once' : r.turns === 2 ? 'twice' : r.turns + ' times'} on the way around.` : ' The hands are all in step.'}` : f.field > 0 ? 'The field outside goes off.' : r.turns ? `The field is off, but ${r.turns} ${r.turns === 1 ? 'step' : 'steps'} of flux stayed in the hole. A current keeps running around.` : 'The field is off, and no flux stayed in the hole.');
     } else {
       const m = moment(), t = top(), list = is('loop') ? arms() : null;
@@ -94,8 +97,8 @@
         put($('space-note'), !s.V ? 'No voltage. Both rows of clocks run alike.' : !s.t ? 'A battery holds the voltage. Now let time run, a billion times slower than in the metal.' : `The clocks of piece 2 get ahead of piece 1, and the current swings.`);
       } else if (is('one')) {
         const iv = seen[wallName()], both = iv.some((v, j) => v && j * BIN.I * nA > t) && iv.some((v, j) => v && j * BIN.I * nA > 0.9 * t && j * BIN.I * nA < t); if (both) found['top' + s.wall] = t;
-        rows([['Angle between the rows', m.runs ? 'it runs' : deg(m.phi), 'pair'], ['Voltage', uV(m.mean), m.mean ? '' : 'zero'], ['Most without a voltage', found['top' + s.wall] ? amp(t) : 'not seen yet', 'fit'], ...(m.runs ? [['Turns in a second', hertz(got)]] : [])]);
-        put($('space-note'), !s.I ? 'No current. Both rows of clocks show the same time.' : m.runs ? 'Too much for the pairs. The angle runs away, and there’s a voltage.' : `The pairs carry all of it, and there’s no voltage. Row 2 is turned by ${deg(m.phi)}.`);
+        rows([['Angle between the rows', m.runs ? 'it runs' : deg(folded(m.phi)), 'pair'], ['Voltage', uV(m.mean), m.mean ? '' : 'zero'], ['Most without a voltage', found['top' + s.wall] ? amp(t) : 'not seen yet', 'fit'], ...(m.runs ? [['Turns in a second', hertz(got)]] : [])]);
+        put($('space-note'), !s.I ? 'No current. Both rows of clocks show the same time.' : m.runs ? 'Too much for the pairs. The angle runs away, and there’s a voltage.' : `The pairs carry all of it, and there’s no voltage. Row 2 is turned by ${deg(folded(m.phi))}.`);
       } else {
         const here = mine('loop').find(d => d.B === s.Bl), f = s.Bl * uT * area_(), rest = m.runs ? null : list.map(j => through(m.phi, j));
         rows([['Flux through the loop', wb(f)], ['Through arm a', rest ? amp(rest[0]) : 'it swings', 'one'], ['Through arm b', rest ? amp(rest[1]) : 'it swings', 'two'], ['Voltage', uV(m.mean), m.mean ? '' : 'zero'], ['Most without a voltage', here ? amp(here.most) : 'not seen yet', 'fit'], ['From one top to the next', got ? fixed(got, 1) + ' μT' : 'not seen yet']]);
@@ -160,9 +163,9 @@
     for (let j = 0; j < n; j++) { const d = (mid - x0 - 8) * (j + 0.5) / n + 6; clock(g, mid - thin / 2 - d, y0, r, up(0)); clock(g, mid + thin / 2 + d, y0, r, up(m.phi)); }
     say(g, 'piece 1', x0 + 18, y0 - tall / 2 - 7, { size: 13, weight: 750, color: INK.blue }); say(g, 'piece 2', x1 - 18, y0 - tall / 2 - 7, { size: 13, weight: 750, color: INK.violet, align: 'right' });
     // the current of the pairs. It's counted from 2 to 1, because the pairs are negative
-    const y2 = y0 + tall / 2 + 20, long = m.through / (30 * nA) * (mid - x0) * 0.9; if (Math.abs(long) > 3) arrow(g, [mid + long / 2, y2], [mid - long / 2, y2], TEAL, 3.6, 12); else dot(g, mid, y2, 3, TEAL);
-    say(g, `pairs: ${amp(m.through)}`, mid, y2 + 20, { size, weight: 800, align: 'center', color: TEAL }); say(g, `voltage ${uV(m.mean)}`, mid, 15, { size, weight: 800, align: 'center', color: m.mean ? INK.white : INK.zero });
-    valley(v, m.phi, held() ? 0 : sent(), held() ? 'the phase moves on evenly' : m.runs ? 'the ball rolls' : 'the ball rests at ' + deg(m.phi));
+    const y2 = y0 + tall / 2 + 13, y3 = y2 + 15, long = m.through / (30 * nA) * (mid - x0) * 0.9; if (Math.abs(long) > 3) { arrow(g, [mid - long / 2, y2], [mid + long / 2, y2], INK.pink, 3, 10); arrow(g, [mid + long / 2, y3], [mid - long / 2, y3], TEAL, 3.6, 12); } else { dot(g, mid, y2, 2.5, INK.pink); dot(g, mid, y3, 3, TEAL); }
+    say(g, 'pairs', mid - Math.abs(long) / 2 - 9, y2 + 5, { size: 13, weight: 750, align: 'right', color: INK.pink }); say(g, `current ${amp(m.through)}`, mid, y3 + 20, { size, weight: 800, align: 'center', color: TEAL }); say(g, `voltage ${uV(m.mean)}`, mid, 15, { size, weight: 800, align: 'center', color: m.mean ? INK.white : INK.zero });
+    valley(v, m.phi, held() ? 0 : sent(), held() ? 'the phase moves on evenly' : m.runs ? 'the ball rolls' : 'the ball rests at ' + deg(folded(m.phi)));
   }
   // The energy of the hop against the angle, tilted by the current. The ball stands for the angle, and not for a place in the chip
   function valley({ g, w, h, small, cut }, phi, I, words) {
@@ -188,58 +191,64 @@
   }
 
   // ---------- The graph
+  const mark = (g, x, y) => { g.strokeStyle = TEAL; g.lineWidth = 2.6; g.beginPath(); g.arc(x, y, 8, 0, 7); g.stroke(); };                    // where you are now: a ring, so that no dot is hidden
   function drawCurve() {
     const p = sheet('curve'); if (!p) return; const { g } = p, line = (q, f, a, b, color, dash, n = 300) => { const out = []; for (let j = 0; j <= n; j++) { const x = a + (b - a) * j / n; out.push([q.X(x), q.Y(f(x))]); } stroke(g, color, 2, out, dash); };
     if (is('coil')) {
-      const q = axes(p, [0, 9], [0, 4.3], { xs: ticks(0, 9, 9), ys: [0, 1, 2, 3, 4], xname: 'flux in 10⁻¹⁵ Wb', yname: 'one way alone: 1' }); if (show.eq) line(q, x => eqSquare(x * 1e-15), 0, 9, INK.orange, [6, 5]); let part = []; const end = () => { if (part.length > 1) stroke(g, INK.white, 2.4, part); else if (part.length) dot(g, ...part[0], 2.6, INK.white); part = []; };
-      for (let j = 0; j < 181; j++) seen.coil[j] ? part.push([q.X(j * BIN.flux), q.Y(bright(j))]) : end(); end(); dot(g, q.X(flux() * 1e15), q.Y(square(pair())), 6, s.core === 'ring' ? INK.pink : INK.white);
+      const q = axes(p, [0, 9], [0, 4.3], { xs: ticks(0, 9, 9), ys: [0, 1, 2, 3, 4], xname: 'flux in 10⁻¹⁵ Wb', yname: 'one way alone: 1' }); let part = []; const end = () => { if (part.length > 1) stroke(g, INK.white, 2.4, part); else if (part.length) dot(g, ...part[0], 2.6, INK.white); part = []; };
+      for (let j = 0; j < 181; j++) seen.coil[j] ? part.push([q.X(j * BIN.flux), q.Y(bright(j))]) : end(); end(); if (show.eq) line(q, x => eqSquare(x * 1e-15), 0, 9, INK.orange, [6, 5]); dot(g, q.X(flux() * 1e15), q.Y(square(pair())), 6, s.core === 'ring' ? INK.pink : INK.white);
     } else if (is('ring')) {
       const full = 80e-6 * area_(), most = full * 1e15 * 1.05, q = axes(p, [0, 80], [0, most], { xs: ticks(0, 80, 8), ys: ticks(0, most, 4), xname: 'μT while it was cooled', yname: 'flux that stayed, in 10⁻¹⁵ Wb' }); for (const [on, unit, c, dash] of [[show.small, h_2e, INK.orange, [6, 5]], [show.big, h_e, INK.soft, [2, 5]]]) if (on) for (let j = 1; j * unit < full * 1.05; j++) stroke(g, c, 1.8, [[q.x0, q.Y(j * unit * 1e15)], [q.x1, q.Y(j * unit * 1e15)]], dash);
       if (show.warm) line(q, x => S.inside(x * uT, width()) * 1e15, 0, 80, INK.soft, []); stroke(g, 'rgba(255,179,71,.5)', 1.6, [[q.X(s.B), q.y1], [q.X(s.B), q.y0]]); for (const d of mine('ring')) dot(g, q.X(d.B), q.Y(d.flux * 1e15), 4, INK.pink); if (s.t >= 100) { g.strokeStyle = INK.white; g.lineWidth = 2; g.beginPath(); g.arc(q.X(s.B), q.Y(ring().flux * 1e15), 7, 0, 7); g.stroke(); }
     } else if (held()) {
-      const q = axes(p, [0, NS], [-34, 34], { xs: ticks(0, NS, 10), ys: [-20, 0, 20], xname: 'time in ns', yname: 'current of the pairs, in nA' }), b = battery(), n = Math.round(s.t / 100 * (b.length - 1)); if (show.eq) line(q, t => eqTop() * 1e9 * Math.sin(TURN * eqTurns(s.V * 1e-6) * t * 1e-9), 0, NS, INK.orange, [6, 5], 600); if (n) stroke(g, TEAL, 2.4, b.slice(0, n + 1).filter((_, j) => j % 2 === 0 || j === n).map(x => [q.X(x[0] * 1e9), q.Y(x[2] * 1e9)])); dot(g, q.X(b[n][0] * 1e9), q.Y(b[n][2] * 1e9), 5, TEAL);
+      const q = axes(p, [0, NS], [-34, 34], { xs: ticks(0, NS, 10), ys: [-20, 0, 20], xname: 'time in ns', yname: 'current of the pairs, in nA' }), b = battery(), n = Math.round(s.t / 100 * (b.length - 1)); if (n) stroke(g, TEAL, 2.4, b.slice(0, n + 1).filter((_, j) => j % 2 === 0 || j === n).map(x => [q.X(x[0] * 1e9), q.Y(x[2] * 1e9)])); if (show.eq) line(q, t => eqTop() * 1e9 * Math.sin(TURN * eqTurns(s.V * 1e-6) * t * 1e-9), 0, NS, INK.orange, [6, 5], 600); dot(g, q.X(b[n][0] * 1e9), q.Y(b[n][2] * 1e9), 5, TEAL);
     } else if (is('one')) {
-      const q = axes(p, [0, 60], [0, 3.1], { xs: ticks(0, 60, 6), ys: [0, 1, 2, 3], xname: 'current in nA', yname: 'voltage in μV' }), list = seen[wallName()]; if (show.plain) line(q, x => S.R * x * 1e-3, 0, 60, INK.soft, [2, 5]); if (show.eq) line(q, x => S.R * Math.sqrt(Math.max(0, x * x - (eqTop() * 1e9) ** 2)) * 1e-3, 0, 60, INK.orange, [6, 5], 600);
-      let part = []; const end = () => { if (part.length > 1) stroke(g, INK.white, 2.6, part); else if (part.length) dot(g, ...part[0], 2.6, INK.white); part = []; }, t = top() * 1e9; for (let j = 0; j < 121; j++) { const x = j * BIN.I; if (!list[j]) { end(); continue; } if (x > t && x - BIN.I < t && part.length) part.push([q.X(t), q.Y(0)]); part.push([q.X(x), q.Y(meterAt(x * nA).volts * 1e6)]); } end(); dot(g, q.X(s.I), q.Y(meterAt().volts * 1e6), 6, INK.white);
+      const q = axes(p, [0, 60], [0, 3.1], { xs: ticks(0, 60, 6), ys: [0, 1, 2, 3], xname: 'current in nA', yname: 'voltage in μV' }), list = seen[wallName()]; if (show.plain) line(q, x => S.R * x * 1e-3, 0, 60, INK.soft, [2, 5]);
+      let part = []; const end = () => { if (part.length > 1) stroke(g, INK.white, 2.6, part); else if (part.length) dot(g, ...part[0], 2.6, INK.white); part = []; }, t = top() * 1e9; for (let j = 0; j < 121; j++) { const x = j * BIN.I; if (!list[j]) { end(); continue; } if (x > t && x - BIN.I < t && part.length) part.push([q.X(t), q.Y(0)]); part.push([q.X(x), q.Y(meterAt(x * nA).volts * 1e6)]); } end(); if (show.eq) line(q, x => eqVolts(x * nA, eqTop(), S.R) * 1e6, 0, 60, INK.orange, [6, 5], 600); dot(g, q.X(s.I), q.Y(meterAt().volts * 1e6), 6, INK.white);
+    } else if (s.view === 'volt') {
+      const q = axes(p, [0, 80], [0, 2.1], { xs: ticks(0, 80, 8), ys: [0, 0.5, 1, 1.5, 2], xname: 'field in μT', yname: `voltage in μV, with ${plain(s.J, 1)} nA` }), step = s.D > 15 ? 0.8 : 1.6; let part = []; const end = () => { if (part.length > 1) stroke(g, INK.white, 2.4, part); else if (part.length) dot(g, ...part[0], 2.6, INK.white); part = []; }; let was = -9;
+      for (const d of mine('volt')) { if (d.B - was > step) end(); part.push([q.X(d.B), q.Y(d.volts * 1e6)]); was = d.B; } end(); if (show.eq) line(q, x => eqVolts(s.J * nA, eqMost(x), S.R / 2) * 1e6, 0, 80, INK.orange, [6, 5], 400); mark(g, q.X(s.Bl), q.Y(meterAt().volts * 1e6));
     } else {
-      const q = axes(p, [0, 80], [0, 62], { xs: ticks(0, 80, 8), ys: [0, 20, 40, 60], xname: 'field in μT', yname: 'most without a voltage, in nA' }); if (show.one) line(q, x => 14 * square(S.electron(S.inside(x * uT, width()))), 0, 80, INK.soft, [2, 5], 400); if (show.eq) line(q, x => eqMost(x) * 1e9, 0, 80, INK.orange, [6, 5], 400);
-      for (const d of dots.loop) if (d.D === s.D && d.weak !== s.weak) dot(g, q.X(d.B), q.Y(d.most * 1e9), 2.6, '#6d717b'); for (const d of mine('loop')) dot(g, q.X(d.B), q.Y(d.most * 1e9), 4, INK.white); const y = q.Y(Math.min(61, s.J)); stroke(g, 'rgba(95,208,184,.45)', 1.6, [[q.x0, y], [q.x1, y]]); dot(g, q.X(s.Bl), y, 6, TEAL);
+      const q = axes(p, [0, 80], [0, 62], { xs: ticks(0, 80, 8), ys: [0, 20, 40, 60], xname: 'field in μT', yname: 'most without a voltage, in nA' }), y = q.Y(Math.min(61, s.J)); stroke(g, 'rgba(95,208,184,.45)', 1.6, [[q.x0, y], [q.x1, y]]); if (show.one) line(q, x => 14 * square(S.electron(S.inside(x * uT, width()))), 0, 80, INK.soft, [2, 5], 400);
+      for (const d of dots.loop) if (d.D === s.D && d.weak !== s.weak) dot(g, q.X(d.B), q.Y(d.most * 1e9), 2.6, '#6d717b'); for (const d of mine('loop')) dot(g, q.X(d.B), q.Y(d.most * 1e9), 4, INK.white); if (show.eq) line(q, x => eqMost(x) * 1e9, 0, 80, INK.orange, [6, 5], 400); mark(g, q.X(s.Bl), y);
     }
   }
 
   // ---------- The equations of the lectures, for the sheet and the dashed curves
-  const eqSquare = f => 2 + 2 * Math.cos(TURN * f / h_e), eqTop = (part = 1 / s.wall) => 4 * S.E * S.WALL * part * S.PAIRS / S.HBAR, eqTurns = V => 2 * S.E * V / S.H;                    // 1.2 with 24.3, and 27.2
+  const eqSquare = f => 2 + 2 * Math.cos(TURN * f / h_e), eqTop = (part = 1 / s.wall) => 4 * S.E * S.WALL * part * S.PAIRS / S.HBAR, eqTurns = V => 2 * S.E * V / S.H, eqVolts = (I, top_, R_) => R_ * Math.sqrt(Math.max(0, I * I - top_ * top_));                    // 1.2 with 24.3, and 27.2
   const eqMost = Bl => { const a = eqTop(1), b = s.weak * a; return Math.sqrt(a * a + b * b + 2 * a * b * Math.cos(TURN * Bl * uT * area_() / h_2e)); };                                // 27.5, and for unequal arms the length of the sum
   const B = a => `\\textcolor{#1c5fae}{${a}}`, P = a => `\\textcolor{#6a3fc4}{${a}}`, R = a => `\\textcolor{#a3287f}{${a}}`, F = a => `\\textcolor{#8a4f00}{${a}}`, G = a => `\\textcolor{#0c6b58}{${a}}`;
   function equations() {
     const out = [], add = (name, num, star, ...lines) => out.push({ name, num, star, lines }), got = measure();
-    const line = (code, value, seen_, how, { d = 2, u = '', near: n = 0.006, floor = 0.006, wait } = {}) => ({ code, res: fixed(value, d) + u, got: seen_ === null || seen_ === undefined ? null : fixed(seen_, d) + u, wait, ok: seen_ !== null && seen_ !== undefined && (Math.abs(seen_ - value) <= Math.max(n * Math.abs(value), floor) || fixed(seen_, d) === fixed(value, d)), how });
+    const line = (code, value, seen_, how, { d = 2, u = '', near: n = 0.006, floor = 0.006, wait } = {}) => ({ code, res: seen_ === null || seen_ === undefined ? '?' : fixed(value, d) + u, got: seen_ === null || seen_ === undefined ? null : fixed(seen_, d) + u, wait, ok: seen_ !== null && seen_ !== undefined && (Math.abs(seen_ - value) <= Math.max(n * Math.abs(value), floor) || fixed(seen_, d) === fixed(value, d)), how });
     const wbs = { u: ' × 10⁻¹⁵ Wb' }; let said = 'The left number comes from the equation, and the one on black from the lab.', small;
     if (is('coil')) {
-      const f = flux(); add('Once around the coil', '24.3', true, line(`${R('\\Delta\\varphi')}=\\frac{e${F('\\Phi')}}{\\hbar}=2\\pi\\,\\frac{${F('\\Phi')}}{h/e}`, 360 * f / h_e, 360 / TURN * S.E / S.HBAR * (S.pastCoil(f, -0.5) - S.pastCoil(f, 0.5)), 'the lab: A, added up along both ways', { d: 0, u: '°', floor: 0.6 }));
+      const f = flux(); add('Once around the coil', '24.3', true, line(`${R('\\Delta\\varphi')}=\\frac{e${F('\\Phi')}}{\\hbar}`, 360 * f / h_e, 360 / TURN * S.E / S.HBAR * (S.pastCoil(f, -0.5) - S.pastCoil(f, 0.5)), 'the lab: A, added up along both ways', { d: 0, u: '°', floor: 0.6 }));
       add('Add, then square', '1.2', true, line(`|\\psi|^2=|${B('\\psi_1')}|^2+|${P('\\psi_2')}|^2+2|${B('\\psi_1')}||${P('\\psi_2')}|\\cos${R('\\Delta\\varphi')}`, eqSquare(f), square(pair()), 'in the middle of the screen, where one way alone counts as 1', { floor: 0.012 }));
-      add('One whole swing', '24.3', false, line(`${F('\\Phi')}=\\frac he`, h_e * 1e15, got && got * 1e15, 'measured from one top to the next', { ...wbs, wait: 'not seen yet' })); small = '★ the ones to remember. (24.3) is equation 3 of lecture 24. Read the last line backwards: h over the flux of one swing is the charge of whatever runs around.';
+      add('One whole swing', '24.3', false, line(`${F('\\Phi')}=\\frac h${got ? 'e' : 'q'}`, h_e * 1e15, got && got * 1e15, got ? 'measured from one top to the next' : 'q: the charge of whatever runs around', { ...wbs, wait: 'not seen yet' })); small = '★ the ones to remember. (24.3) is equation 3 of lecture 24. For a whole swing, the angle has to grow by one whole turn.';
     } else if (is('ring')) {
-      const r = ring(), f = frame_(), done = s.t >= 100, x = S.inside(s.B * uT, width()) / h_2e, edge = Math.abs(x - Math.floor(x) - 0.5) < 0.12;
-      add('Whole turns only', '26.7', false, line(`${F('\\Phi')}=w\\,\\frac{h}{2e}`, r.turns * h_2e * 1e15, done ? r.flux * 1e15 : null, `w = ${done ? r.turns : '?'}, counted by walking around the ring`, { ...wbs, near: 0.01, floor: 0.02, wait: 'cool it first' })); if (!done) out[0].lines[0].res = '?';
-      add('Which w?', '26.7', false, line(`w\\simeq\\frac{${F('B')}\\,\\pi D^2/4}{h/2e}\\;\\text{, to the nearest}`, Math.round(x), done ? r.turns : null, edge ? `${fixed(x, 2)} steps: right between two, so heat decides` : `${fixed(x, 2)} steps go through the warm ring`, { d: 0, floor: 0.1, wait: 'cool it first' }));
-      add('One step', '26.7', false, line(`${F('\\Phi')}=\\frac{h}{2e}`, h_2e * 1e15, got && got * 1e15, 'from all your dots', { ...wbs, wait: 'no dot yet' })); small = `(26.7) is equation 7 of lecture 26. w is a whole number of turns. In a ring ${s.D} μm across, one step is a field of ${fixed(h_2e / area_() * 1e6, s.D > 15 ? 2 : 1)} μT.`;
+      const r = ring(), done = s.t >= 100, x = S.inside(s.B * uT, width()) / h_2e, edge = Math.abs(x - Math.floor(x) - 0.5) < 0.25, known = !!(got || found.ring), q = known ? '2e' : 'q', turns = done ? `w = ${r.turns}, counted by walking around the ring` : 'w: whole turns on the way around';
+      add('Whole turns only', '26.7', false, known ? line(`${F('\\Phi')}=w\\,\\frac{h}{2e}`, r.turns * h_2e * 1e15, done ? r.flux * 1e15 : null, turns, { ...wbs, near: 0.01, floor: 0.02, wait: 'cool it first' }) : { code: `${F('\\Phi')}=w\\,\\frac{h}{q}`, res: '?', got: done ? fixed(r.flux * 1e15, 2) + wbs.u : null, wait: 'cool it first', how: turns, same: true });
+      add('One step', '26.7', false, line(`${F('\\Phi')}=\\frac{h}{${q}}`, h_2e * 1e15, got && got * 1e15, got ? 'from all your dots' : 'q: the charge of whatever runs around', { ...wbs, wait: 'needs 10 dots' }));
+      if (known) add('Which w?', '26.7', false, line(`w\\simeq\\frac{${F('B')}\\,\\pi D^2/4}{h/2e}\\;\\text{, to the nearest}`, Math.round(x), done ? r.turns : null, !done ? 'the field through the warm hole, counted in steps' : edge ? `${fixed(x, 2)} steps: not far from the middle between two, so chance has a say` : `${fixed(x, 2)} steps went through the warm hole`, { d: 0, floor: 0.1, wait: 'cool it first' }));
+      small = known ? `(26.7) is equation 7 of lecture 26. With a hole ${s.D} μm across, one step is a field of ${fixed(h_2e / area_() * 1e6, s.D > 15 ? 2 : 1)} μT.` : '(26.7) is equation 7 of lecture 26. The lecture leaves the charge q open at first, too. Your dots will tell.';
     } else if (held()) {
       const [, , now, phi] = swing(), turns = Math.floor(phi / TURN), rest = (phi / TURN - turns) * 360;
       add('The voltage turns the phase', '27.2', true, line(`\\frac{d${R('\\varphi')}}{dt}=\\frac{2eV}{\\hbar}\\;\\Rightarrow\\;f=\\frac{2eV}{h}`, eqTurns(s.V * 1e-6) / 1e6, got && got / 1e6, 'swings in a second, counted by the lab', { d: 0, u: ' MHz', floor: 0.6, wait: s.V ? 'let time run' : 'no voltage' }));
       add('The phase drives a current', '27.2', true, line(`${G('I')}=I_c\\sin${R('\\varphi')}`, eqTop() * Math.sin(phi) * 1e9, now * 1e9, `right now: ${fixed(eqTop() * 1e9, 1)} nA · sin ${fixed(rest, 0)}°`, { d: 1, u: ' nA', floor: 0.06 }));
       add('Backwards: the charge', '27.2', false, line('\\frac{hf}{V}=2e', 2, got && S.H * got / (s.V * 1e-6) / S.E, 'the second half of (27.2), read backwards', { u: ' e', wait: s.V ? 'let time run' : 'no voltage' })); small = '★ the one to remember: (27.2) is equation 2 of lecture 27, and it has two halves. The second one knows nothing about the metal or the wall. The current is counted from piece 2 to piece 1, because the pairs are negative.';
     } else if (is('one')) {
-      const m = moment(), k = found['top' + s.wall]; add('The phase drives a current', '27.2', true, line(`${G('I')}=I_c\\sin${R('\\varphi')}`, eqTop() * Math.sin(m.phi) * 1e9, m.runs ? null : m.through * 1e9, m.runs ? 'the angle keeps turning, so this swings' : `${fixed(eqTop() * 1e9, 1)} nA · sin ${deg(m.phi)}`, { d: 1, u: ' nA', floor: 0.06, wait: 'it swings' })); if (m.runs) out[0].lines[0].res = '';
+      const m = moment(), k = found['top' + s.wall]; add('The phase drives a current', '27.2', true, line(`${G('I')}=I_c\\sin${R('\\varphi')}`, eqTop() * Math.sin(m.phi) * 1e9, m.runs ? null : m.through * 1e9, m.runs ? 'the angle keeps turning, so this swings' : `${fixed(eqTop() * 1e9, 1)} nA · sin ${deg(folded(m.phi))}`, { d: 1, u: ' nA', floor: 0.06, wait: 'it swings' })); if (m.runs) out[0].lines[0].res = '';
       add('How much gets through?', '27.2', false, line('I_c=\\frac{4eKN}{\\hbar}', eqTop() * 1e9, k ? k * 1e9 : null, 'the lab: the last current without a voltage', { d: 1, u: ' nA', near: 0.004, floor: 0.06, wait: 'turn it up' }));
+      if (m.runs) add('The voltage above the edge', '27.2 with the resistor', false, line('V=R\\sqrt{I^2-I_c^2}', eqVolts(s.I * nA, eqTop(), S.R) * 1e6, m.mean * 1e6, 'on average, with R = 50 Ω', { d: m.mean < 0.995e-7 ? 3 : 2, u: ' μV', floor: 0.006 }));
       add('The voltage turns the phase', '27.2', true, line(`\\frac{d${R('\\varphi')}}{dt}=\\frac{2eV}{\\hbar}\\;\\Rightarrow\\;f=\\frac{2eV}{h}`, eqTurns(m.mean) / 1e6, (m.runs ? got : 0) / 1e6, m.runs ? 'with the average voltage' : 'the angle rests, so the voltage is zero', { d: 0, u: ' MHz', floor: 0.6 }));
-      small = `★ the one to remember: (27.2) is equation 2 of lecture 27. K is the hopping energy of one pair, and N is the number of pairs in each piece. The lab sets K so that the wall carries what (27.3) says for ${s.wall > 1 ? '20.6' : '10.3'} kΩ. The lecture rounds ${fixed(eqTop() * 1e9, 1)} nA to ${s.wall > 1 ? 14 : 28} nA.`;
+      small = `★ the one to remember: (27.2) is equation 2 of lecture 27. K is the hopping energy of one pair, and N is the number of pairs in each piece. The voltage above the edge is an extra, from homework on this lecture. The lab sets K so that the wall carries what (27.3) says for ${s.wall > 1 ? '20.6' : '10.3'} kΩ. The lecture rounds ${fixed(eqTop() * 1e9, 1)} nA to ${s.wall > 1 ? 14 : 28} nA.`;
     } else {
       const m = moment(), list = arms(), x = s.Bl * uT * area_() / h_2e, fa = lean(list[0]), fb = lean(list[1]), here = mine('loop').find(d => d.B === s.Bl), equal = s.weak === 1;
       add('Once around the loop', '27.5', false, line(`${B('\\varphi_a')}-${P('\\varphi_b')}=2\\pi\\,\\frac{${F('\\Phi')}}{h/2e}`, 360 * x, 360 / TURN * (fa - fb), 'the lab: A, added up along both arms', { d: 0, u: '°', floor: 0.6 }));
       add(equal ? 'The most that the loop can carry' : 'Unequal arms: the length of the sum', equal ? '27.5' : '1.2, 27.5', false, line(equal ? `I_{\\max}=2I_c\\left|\\cos\\frac{\\pi${F('\\Phi')}}{h/2e}\\right|` : `I_{\\max}^2=${B('I_a')}^2+${P('I_b')}^2+2${B('I_a')}${P('I_b')}\\cos(${B('\\varphi_a')}-${P('\\varphi_b')})`, eqMost(s.Bl) * 1e9, here ? here.most * 1e9 : null, equal ? 'like the hands at the two slits, but not squared' : 'at the most 28 and 14 nA in the two arms', { d: 1, u: ' nA', near: 0.004, floor: 0.12, wait: 'turn it up' }));
-      if (m.runs) add('The voltage turns the phase', '27.2', true, line(`f=\\frac{2eV}{h}`, eqTurns(m.mean) / 1e6, meterAt().turns / 1e6, 'with the average voltage', { d: 0, u: ' MHz', floor: 0.6 })); else add('The two currents add', '27.2', true, line(`${G('I')}=${B('I_a\\sin\\varphi_a')}+${P('I_b\\sin\\varphi_b')}`, (eqTop(1) * Math.sin(m.phi + fa) + eqTop(s.weak) * Math.sin(m.phi + fb)) * 1e9, m.through * 1e9, `the angles rest at ${deg(m.phi + fa)} and ${deg(m.phi + fb)}`, { d: 1, u: ' nA', floor: 0.06 }));
-      add('One whole swing', '27.5', false, line(`${F('B')}=\\frac{h/2e}{\\pi D^2/4}`, h_2e / area_() * 1e6, got, 'measured from one top to the next', { d: 1, u: ' μT', near: 0.012, floor: 0.12, wait: s.D < 8 ? 'beyond 80 μT' : 'not seen yet' })); small = '★ the one to remember. (27.5) is equation 5 of lecture 27, and h/2e = 2.07 × 10⁻¹⁵ Wb is one step. Data sheets call this step the flux quantum, and write Φ₀ for it.';
+      if (m.runs) add('The voltage above the edge', '27.5 with the resistors', false, line('V=\\frac R2\\sqrt{I^2-I_{\\max}^2}', eqVolts(s.J * nA, eqMost(s.Bl), S.R / 2) * 1e6, m.mean * 1e6, 'on average, with R = 50 Ω beside each junction', { d: m.mean < 0.995e-7 ? 3 : 2, u: ' μV', floor: 0.006 }), line(`f=\\frac{2eV}{h}`, eqTurns(m.mean) / 1e6, meterAt().turns / 1e6, 'turns in a second, with this voltage', { d: 0, u: ' MHz', floor: 0.6 })); else add('The two currents add', '27.2', true, line(`${G('I')}=${B('I_a\\sin\\varphi_a')}+${P('I_b\\sin\\varphi_b')}`, (eqTop(1) * Math.sin(m.phi + fa) + eqTop(s.weak) * Math.sin(m.phi + fb)) * 1e9, m.through * 1e9, `the angles rest at ${deg(folded(m.phi + fa))} and ${deg(folded(m.phi + fb))}`, { d: 1, u: ' nA', floor: 0.06 }));
+      add('One whole swing', '27.5', false, line(`${F('B')}=\\frac{h/${got ? '2e' : 'q'}}{\\pi D^2/4}`, h_2e / area_() * 1e6, got, got ? (s.view === 'volt' ? 'from one dip of the voltage to the next' : 'measured from one top to the next') : 'q: the charge of whatever runs around', { d: 1, u: ' μT', near: 0.012, floor: 0.12, wait: s.D < 8 ? 'beyond 80 μT' : 'not seen yet' })); small = '(27.5) is equation 5 of lecture 27, and h/2e = 2.07 × 10⁻¹⁵ Wb is one step. Data sheets call this step the flux quantum, and write Φ₀ for it.';
     }
     return { out, say: said, small };
   }
@@ -247,7 +256,7 @@
   // ---------- The loop of the page
   const refresh = () => { dirty = true; spin = 0; spinEnd = performance.now() + 9000; wake(); }, wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }, turning = () => !still.matches && !playing && (is('loop') || is('one') && !held()) && performance.now() < spinEnd && meterAt().turns > 0;
   function draw() { const v = frame(); if (v) ({ coil: drawCoil, ring: drawRing, one: drawOne, loop: drawLoop })[s.exp](v); }
-  function addDot() { if (is('ring')) { const r = ring(); if (!dots.ring.some(d => d.B === s.B && d.D === s.D && d.seed === seed)) dots.ring.push({ B: s.B, D: s.D, flux: r.flux, turns: r.turns, seed }); } else { dots.loop = dots.loop.filter(d => !(d.B === s.Bl && d.D === s.D && d.weak === s.weak)); dots.loop.push({ B: s.Bl, D: s.D, weak: s.weak, most: top() < 0.08 * nA ? 0 : top() }); } }
+  function addDot() { if (is('ring')) { const r = ring(); if (!dots.ring.some(d => d.B === s.B && d.D === s.D && d.seed === seed)) dots.ring.push({ B: s.B, D: s.D, flux: r.flux, turns: r.turns, seed }); } else { dots.loop = dots.loop.filter(d => !(d.B === s.Bl && d.D === s.D && d.weak === s.weak)); dots.loop.push({ B: s.Bl, D: s.D, weak: s.weak, most: top() < 0.03 * nA ? 0 : top() }); } }
   function tick(t) {
     raf = 0; const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (playing) {
@@ -258,8 +267,8 @@
       else { set('J', s.J + 60 * dt / 5); if (meterAt().turns || s.J >= 80) { playing = false; addDot(); } }
       dirty = true;
     }
-    if (queue.length) { const stop = performance.now() + 12; do { const q = queue.shift(); if (q.ring) { const r = S.cool(q.B * uT, q.D * um, q.seed); dots.ring.push({ B: q.B, D: q.D, flux: r.flux, turns: r.turns, seed: q.seed }); } else { const x = S.most(S.loop(q.B * uT, q.D * um, q.weak)); dots.loop = dots.loop.filter(d => !(d.B === q.B && d.D === q.D && d.weak === q.weak)); dots.loop.push({ B: q.B, D: q.D, weak: q.weak, most: x < 0.08 * nA ? 0 : x }); } } while (queue.length && performance.now() < stop); dirty = true; }
-    if (dirty) { dirty = false; showSettings(); draw(); drawCurve(); readings(); showSettings(); if (!eqTimer) eqTimer = setTimeout(() => { eqTimer = 0; LabKit.writeSheet(equations()); remember(); }, playing || queue.length ? 160 : 40); }
+    if (queue.length) { const stop = performance.now() + 12; do { const q = queue.shift(); if (q.ring) { const r = S.cool(q.B * uT, q.D * um, q.seed); dots.ring.push({ B: q.B, D: q.D, flux: r.flux, turns: r.turns, seed: q.seed }); } else if (q.volt) volt(q.B); else { const x = S.most(S.loop(q.B * uT, q.D * um, q.weak)); dots.loop = dots.loop.filter(d => !(d.B === q.B && d.D === q.D && d.weak === q.weak)); dots.loop.push({ B: q.B, D: q.D, weak: q.weak, most: x < 0.03 * nA ? 0 : x }); } } while (queue.length && performance.now() < stop); dirty = true; }
+    if (dirty) { dirty = false; if (is('loop') && s.view === 'volt' && !playing) volt(); showSettings(); draw(); drawCurve(); readings(); showSettings(); if (!eqTimer) eqTimer = setTimeout(() => { eqTimer = 0; LabKit.writeSheet(equations()); remember(); }, playing || queue.length ? 160 : 40); }
     else if (turning()) { const { T } = wheel(); spin += dt / Math.min(3, Math.max(1, T * 1e9)); draw(); }
     if ((playing || queue.length || dirty || turning()) && !raf) raf = requestAnimationFrame(tick);
   }
@@ -273,7 +282,7 @@
   function open(exp) { playing = false; queue = []; show = { eq: false, small: false, big: false, warm: false, plain: false, one: false }; s.exp = exp; s.t = 0; refresh(); }
 
   // The address holds the settings, so that a teacher can send them to the students
-  const TEXT = { exp: ['coil', 'ring', 'one', 'loop'], core: ['coil', 'ring'], drive: ['I', 'V'] }, LIST = { w: [0, 1, 2, 3], D: [5, 10, 20], wall: [1, 2], weak: [1, 0.5] };
+  const TEXT = { exp: ['coil', 'ring', 'one', 'loop'], core: ['coil', 'ring'], drive: ['I', 'V'], view: ['most', 'volt'] }, LIST = { w: [0, 1, 2, 3], D: [5, 10, 20], wall: [1, 2], weak: [1, 0.5] };
   function remember() { if (playing || queue.length) return; try { const x = {}; for (const k in start) if (s[k] !== start[k]) x[k] = typeof s[k] === 'number' ? Number(s[k].toFixed(4)) : s[k]; const u = new URLSearchParams(x).toString(); history.replaceState(null, '', u ? '?' + u : location.pathname); } catch { /* not allowed in some frames */ } }
   function recall() {
     const u = new URLSearchParams(location.search); for (const k in TEXT) if (TEXT[k].includes(u.get(k))) s[k] = u.get(k); for (const k in LIST) if (u.has(k) && LIST[k].includes(number(u.get(k)))) s[k] = number(u.get(k));
@@ -286,14 +295,14 @@
   const on = (list, act) => { for (const b of document.querySelectorAll(list)) b.addEventListener('click', () => { playing = false; act(b.dataset); refresh(); }); };
   on('[data-flux]', d => set('flux', +d.flux * h_e * 1e15)); on('[data-w]', d => { s.core = 'ring'; s.w = +d.w; }); on('[data-D]', d => { set('D', +d.d); queue = []; }); on('[data-drive]', d => { s.drive = d.drive; s.t = 0; }); on('[data-wall]', d => { set('wall', +d.wall); if (!held()) pen('I', s.I, s.I); });
   const fields = () => { const n = s.D > 15 ? 160 : 80, l = Array.from({ length: n + 1 }, (_, j) => 80 * j / n); return l.includes(s.Bl) ? l : [s.Bl, ...l]; };                        // a wide loop swings faster, so it needs more dots
-  on('[data-step]', d => set('Bl', +d.step * h_2e / area_() * 1e6)); on('[data-weak]', d => { s.weak = +d.weak; queue = []; }); on('[data-send]', d => set('J', +d.send)); on('[data-show]', d => { show[d.show] = !show[d.show]; });
-  on('#many', () => { queue = is('ring') ? Array.from({ length: 40 }, (_, j) => ({ ring: true, B: 2 * j + 1, D: s.D, seed: ++seed })) : fields().map(B => ({ B, D: s.D, weak: s.weak })); if (is('ring')) s.t = 0; }); on('#wipe', () => { queue = []; if (is('ring')) dots.ring = []; else dots.loop = []; });
+  on('[data-step]', d => set('Bl', +d.step * h_2e / area_() * 1e6)); on('[data-weak]', d => { s.weak = +d.weak; queue = []; }); on('[data-view]', d => { queue = []; s.view = d.view; }); on('[data-show]', d => { show[d.show] = !show[d.show]; });
+  on('#many', () => { queue = is('ring') ? Array.from({ length: 40 }, (_, j) => ({ ring: true, B: 2 * j + 1, D: s.D, seed: ++seed })) : fields().map(B => ({ B, D: s.D, weak: s.weak, volt: s.view === 'volt' })); if (is('ring')) s.t = 0; }); on('#wipe', () => { queue = []; if (is('ring')) dots.ring = []; else if (s.view === 'volt') dots.volt = []; else dots.loop = []; });
   $('go').addEventListener('click', () => play(!playing));
   const slide = v => { playing = false; v = cap(v, 0, 1); if (is('coil')) set('flux', 9 * v, true); else if (is('loop')) set('J', 80 * v); else if (is('one') && !held()) set('I', 60 * v, true); else { const was = s.t; s.t = 100 * v; if (is('ring') && s.t >= 100 && was < 100) addDot(); refresh(); } };
   const nudge = is_ => slide(share() + is_ * (is('coil') ? 0.05 / 9 : is('loop') ? 0.5 / 80 : is('one') && !held() ? 0.5 / 60 : 0.01)); $('left').addEventListener('click', () => nudge(-1)); $('right').addEventListener('click', () => nudge(1)); $('clock').addEventListener('input', e => slide(+e.target.value / 1000));
-  drag('curve', (x, y, w) => { const a = w < 560 ? 46 : 58, f = cap((x - a) / (w - 14 - a), 0, 1); playing = false; if (is('coil')) set('flux', Math.round(f * 180) / 20, true); else if (is('ring')) set('B', Math.round(80 * f)); else if (is('loop')) set('Bl', Math.round(80 * f)); else if (held()) { s.t = 100 * f; refresh(); } else set('I', Math.round(120 * f) / 2, true); });
+  drag('curve', (x, y, w) => { const a = w < 560 ? 46 : 58, f = cap((x - a) / (w - 14 - a), 0, 1); playing = false; if (is('coil')) set('flux', Math.round(f * 180) / 20, true); else if (is('ring')) set('B', Math.round(80 * f)); else if (is('loop')) set('Bl', Math.round(80 * f), true); else if (held()) { s.t = 100 * f; refresh(); } else set('I', Math.round(120 * f) / 2, true); });
 
-  LabKit.taskBar(({ exp, tab, half, ...rest }) => { playing = false; queue = []; seed = 1; show = { eq: false, small: false, big: false, warm: false, plain: false, one: false }; seen.coil.fill(0); seen.wall1.fill(0); seen.wall2.fill(0); Object.assign(s, start, { exp }, rest); if (half !== undefined) s.Bl = half * h_2e / area_() * 1e6; pen('flux', s.flux, s.flux); pen('I', s.I, s.I); if (is('loop')) dots.loop = s.weak === 1 && !rest.keep ? [] : dots.loop; if (is('ring') && !rest.keep) dots.ring = []; delete s.keep; refresh(); });
+  LabKit.taskBar(({ exp, tab, half, fresh, ...rest }) => { playing = false; queue = []; seed = 1; show = { eq: false, small: false, big: false, warm: false, plain: false, one: false }; seen.coil.fill(0); seen.wall1.fill(0); seen.wall2.fill(0); Object.assign(s, start, { exp }, rest); if (half !== undefined) s.Bl = half * h_2e / area_() * 1e6; pen('flux', s.flux, s.flux); pen('I', s.I, s.I); if (is('loop')) { if (!rest.keep) dots.loop = []; dots.volt = []; } if (is('ring') && !rest.keep) { dots.ring = []; if (fresh) delete found.ring; } delete s.keep; refresh(); });
   const sizes = new ResizeObserver(list => { for (const e of list) LabKit.boxes.set(e.target, { w: e.contentRect.width, h: e.contentRect.height }); refresh(); }); sizes.observe($('space')); sizes.observe($('curve'));
   LabKit.texOnPage(); pen('flux', 0, 0); pen('I', 0, 0); recall(); refresh(); document.fonts?.ready.then(refresh);
   window.lab = { s, equations, found, dots, moment, top, get queue() { return queue; }, get playing() { return playing; } };       // for checks in the console

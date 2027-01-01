@@ -35,7 +35,7 @@ const LoopEngine = (() => {
   function noise(seed) { let a = seed >>> 0; const one = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return () => Math.sqrt(-2 * Math.log(1 - one())) * Math.cos(TURN * one()); }
   // One run: warm in the field, cooled in the field, then the field goes off. It keeps `keep` pictures of the way there
   function cool(B, D, seed = 1, keep = 0) {
-    const n = PLACES, re = new Float64Array(n), im = new Float64Array(n), dr = new Float64Array(n), di = new Float64Array(n), gauss = noise(seed * 7919 + 13), out = [], steps = 3600, dt = 0.05, hop = 9, shake = 0.006, unit = HBAR / (2 * E);
+    const n = PLACES, re = new Float64Array(n), im = new Float64Array(n), dr = new Float64Array(n), di = new Float64Array(n), gauss = noise(seed * 7919 + 13), out = [], steps = 3600, dt = 0.05, hop = 9, shake = 0.0005, unit = HBAR / (2 * E);
     let flux = inside(B, D);
     for (let k = 0; k <= steps; k++) {
       const t = k / steps, cold = Math.min(1, Math.max(0, (t - 0.12) / 0.5)), a = -0.6 + 1.6 * cold, field = t < 0.74 ? 1 : Math.max(0, 1 - (t - 0.74) / 0.14), from = inside(B * field, D), stiff = STIFF * 200 ** (cold ** 4);
@@ -82,32 +82,42 @@ const LoopEngine = (() => {
 
   // Let time run. Either the source sends the current I, and what doesn't get across as pairs has to go through the resistor beside each junction, or a
   // battery holds the voltage V. It gives back what the meters show: [time, voltage, current of the pairs, angle], and the angle goes on counting whole turns
-  function run(js, { I = null, V = 0, time = 1e-8, phi = 0, every = 1, until = Infinity, dt = STEP, calm = 0 }) {
+  function run(js, { I = null, V = 0, time = 1e-8, phi = 0, every = 1, dt = STEP }) {
     const out = [], n = Math.round(time / dt), r = R / js.length; let psi = start(phi), sum = phi, last = phi, volts = V, through = 0; const hops = all(js);
     for (let i = 0; i <= n; i++) {
       through = counted(psi, js); if (I !== null) volts = r * (I - through);
       if (i % every === 0) out.push([i * dt, volts, through, sum]);
-      if (Math.abs(sum - phi) > until || Math.abs(volts) < calm) break;
-      psi = refill(step(psi, -2 * E * -volts / 2, -2 * E * volts / 2, hops, dt)); const a = angle(psi); let d = a - last; d -= TURN * Math.round(d / TURN); sum += d; last = a;
+      psi = refill(step(psi, E * volts, -E * volts, hops, dt)); const a = angle(psi); let d = a - last; d -= TURN * Math.round(d / TURN); sum += d; last = a;
     }
     return out;
   }
-  // What a slow voltmeter shows: the average over whole turns. If the angle comes to rest, that's zero
-  function meter(js, I) {
-    const rest = run(js, { I, time: 8e-9, calm: 1e-12 }), end = rest[rest.length - 1]; if (Math.abs(end[1]) < 1e-12) return { volts: 0, turns: 0, phi: end[3] };
-    const x = run(js, { I, time: 6e-8, phi: end[3], until: 8 * TURN }), z = x[x.length - 1], full = Math.floor((z[3] - x[0][3]) / TURN); if (full < 1) return { volts: Math.abs(z[1]) < 5e-10 ? 0 : x.reduce((s, p) => s + p[1], 0) / x.length, turns: 0, phi: z[3] };
-    let j = 0; while (x[j][3] - x[0][3] < full * TURN) j++; const f = (full * TURN - (x[j - 1][3] - x[0][3])) / (x[j][3] - x[j - 1][3]), t = x[j - 1][0] + f * STEP; let s = 0; for (let i = 0; i < j - 1; i++) s += x[i][1]; s += f * x[j - 1][1];
-    return { volts: s * STEP / t, turns: full / t, phi: z[3] };
+  // Without a current from outside, the angle rests where the hop has its lowest energy
+  const lowest = js => { const [a, b] = all(js); return Math.hypot(a, b) < 1e-6 * WALL ? 0 : Math.atan2(b, a); };
+  // The same as `run`, but only until the angle rests, or has made some whole turns. The steps get longer when little happens
+  function follow(js, I, phi, laps, limit = 40000) {
+    const hops = all(js), r = R / js.length, most = Math.abs(counted(start(lowest(js) + TURN / 4), js)), long = Math.min(1e-9, 0.08 * HBAR / (2 * E * r * Math.max(most, 1e-15))); let psi = start(phi), sum = phi, last = angle(psi), t = 0, area = 0, volts = 0;
+    for (let i = 0; i < limit; i++) {
+      volts = r * (I - counted(psi, js)); if (Math.abs(volts) < 1e-11) return { rest: true, phi: sum };
+      const rate = 2 * E * Math.abs(volts) / HBAR, dt = Math.min(long, Math.max(2e-12, 0.03 / rate)); psi = refill(step(psi, E * volts, -E * volts, hops, dt)); const a = angle(psi); let d = a - last; d -= TURN * Math.round(d / TURN); last = a;
+      if (Math.abs(sum + d - phi) >= laps * TURN) { const f = (laps * TURN - Math.abs(sum - phi)) / Math.abs(d); return { rest: false, phi: sum + f * d, time: t + f * dt, volts: (area + f * dt * volts) / (t + f * dt) }; }
+      sum += d; t += dt; area += dt * volts;
+    }
+    return { rest: true, phi: sum };
   }
-  // The most that gets across without a voltage: turn the current up in ever smaller steps, and see each time whether the angle comes to rest
+  // What a slow voltmeter shows: zero if the angle comes to rest, and otherwise the average over whole turns
+  function meter(js, I) {
+    const first = follow(js, I, lowest(js), 1); if (first.rest) return { volts: 0, turns: 0, phi: first.phi };
+    const laps = first.time > 2e-8 ? 1 : 4, x = follow(js, I, first.phi, laps); return { volts: x.volts, turns: laps / x.time, phi: x.phi };
+  }
+  // The most that gets across without a voltage: halve the range again and again, and see each time whether the angle comes to rest
   function most(js) {
-    let lo = 0, hi = 60e-9 * js.length, phi = 0;
-    for (let i = 0; i < 14; i++) { const I = (lo + hi) / 2, x = run(js, { I, time: 4e-8, phi, until: 1.6 * TURN, dt: 2e-11, calm: 2e-10 }), z = x[x.length - 1]; Math.abs(z[1]) > 1e-9 ? hi = I : (lo = I, phi = z[3]); }
+    let lo = 0, hi = 60e-9 * js.length, phi = lowest(js);
+    for (let i = 0; i < 15; i++) { const I = (lo + hi) / 2, x = follow(js, I, phi, 1, 6000); x.rest ? (lo = I, phi = x.phi) : hi = I; }
     return lo;
   }
   // The energy of the hop, averaged over all pairs, at the angle φ: ⟨H⟩ for each of the 2N pairs
   const energy = (js, phi) => { const [kr, ki] = all(js); return -2 * PAIRS * (kr * Math.cos(phi) + ki * Math.sin(phi)); };
 
-  return { H, HBAR, E, R, PAIRS, WALL, STEP, pastCoil, electron, alongArm, inside, cool, PLACES, single, loop, all, hopOf, start, step, counted, angle, run, meter, most, energy };
+  return { H, HBAR, E, R, PAIRS, WALL, STEP, pastCoil, electron, alongArm, inside, cool, PLACES, single, loop, all, hopOf, start, step, counted, angle, lowest, run, meter, most, energy };
 })();
 if (typeof module !== 'undefined') module.exports = LoopEngine;
