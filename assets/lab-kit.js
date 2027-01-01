@@ -92,7 +92,7 @@ const LabKit = (() => {
 
   // ---------- Tasks. Their texts are in the list #tries at the end of the page, and the bar at the foot of the lab shows one of
   // them. `setUp` gets a task's settings. A prediction sets the lab up too, but only the first time, so that no work is lost.
-  function taskBar(setUp) {
+  function taskBar(setUp, clean) {                                        // clean: each task starts with its own set-up, so that the one before gives nothing away
     const tasks = [...$('tries').children], html = (id, x) => { $(id).innerHTML = x; };
     let task = 0, ready = -1; const tab = 'task ' + location.pathname, note = () => { try { sessionStorage.setItem(tab, task + ' ' + ready); } catch { /* not allowed in some frames */ } };                                             // the task that the lab is set up for
     const answer = open => {
@@ -118,8 +118,8 @@ const LabKit = (() => {
     $('task-set').addEventListener('click', begin);
     $('task-guess').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const again = b.getAttribute('aria-pressed') === 'true'; for (const x of $('task-guess').children) x.setAttribute('aria-pressed', x === b && !again); if (again) return $('task-a').hidden || answer(true); if (ready !== task) begin(); if (!$('task-a').hidden) answer(true); });
     $('task-check').addEventListener('click', () => { answer($('task-a').hidden); if (!$('task-a').hidden) reveal(); });
-    $('task-prev').addEventListener('click', () => showTask(task - 1));
-    $('task-next').addEventListener('click', () => showTask(task + 1));
+    $('task-prev').addEventListener('click', () => { showTask(task - 1); if (clean) begin(); });
+    $('task-next').addEventListener('click', () => { showTask(task + 1); if (clean) begin(); });
     $('task-fold').addEventListener('click', () => fold(!$('task').classList.contains('shut')));
     tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); }));
     let back = [0, -1];                                                   // a reload keeps the experiment, so it keeps the task, too

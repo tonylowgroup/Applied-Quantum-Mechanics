@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab 5: One wall, then two</title>
+<meta name="claude:search" content="Interactive lab on quantum tunneling, part of the Applied Quantum Mechanics lecture course. Students send electrons through a flat wall, move the tip of a scanning tunneling microscope and find the work function, tilt the oxide of a flash memory (Fowler-Nordheim tunneling), change the energy of an alpha particle in uranium (Gamow, WKB), and find the peak and the lifetime of two walls (resonant tunneling). The lab solves the Schrodinger equation in small steps and compares it with the equations of lectures 9 to 12.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Send electrons through a wall, feel a metal with a tip, tilt the glass of a flash memory, wait for uranium, and then put two walls in a row.">
+<meta name="theme-color" content="#191a1d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lab 5: One wall, then two">
+<meta property="og:description" content="How much thicker does a wall have to be to let ten times less through? Find out for an electron and for a tip, and then put two walls in a row.">
+<meta property="og:url" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/one-wall-then-two.html">
+<meta property="og:image" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/images/lab_05_one_wall_then_two.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a9eff'/%3E%3Cpath d='M9 7v18M15 7l8 9-8 9' stroke='%23191a1d' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/labs.css">
+</head>
+<body>
+<nav class="band wide">
+  <a class="brand" href="../">Applied Quantum Mechanics</a>
+  <span><a href="../#cheat-sheets">Cheat sheets</a><a href="../#lectures">Lectures</a><a href="../#homework">Homework</a><a href="./" aria-current="true">Labs</a></span>
+</nav>
+
+<main>
+  <div class="lab walls" id="lab" data-exp="wall">
+    <header>
+      <h1>Lab 5: One wall, then two</h1>
+      <p>How much thicker does a wall have to be to let ten times less through? Find out for an electron and for a tip. Then tilt the glass of a flash memory, wait for uranium, and put two walls in a row (lectures <a href="../#lecture-9">9</a>, <a href="../#lecture-10">10</a>, <a href="../#lecture-11">11</a> and <a href="../#lecture-12">12</a>).</p>
+    </header>
+
+    <div class="bench" id="bench">
+      <div class="main-side">
+        <div class="shapes" role="group" aria-label="Experiment">
+          <button type="button" data-exp="wall" aria-pressed="true"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 23h13V6h8v17h13"/></svg><span>One wall</span></button>
+          <button type="button" data-exp="tip" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M10 3l10 14L30 3M4 23h32"/></svg><span>A tip over a metal</span></button>
+          <button type="button" data-exp="glass" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 16h9V4l16 14v6h9"/></svg><span>Tilted glass</span></button>
+          <button type="button" data-exp="alpha" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24h7V4c3 11 12 16 27 18"/></svg><span>A uranium nucleus</span></button>
+          <button type="button" data-exp="two" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 23h7V6h6v17h8V6h6v17h7"/></svg><span>Two walls</span></button>
+        </div>
+
+        <div class="board">
+          <figure class="view" id="picture">
+            <canvas id="space" role="img" aria-label="The wall drawn against the energy, and the wave that meets it"></canvas>
+            <div class="under">
+              <p class="note" id="space-note" aria-live="polite"></p>
+              <div class="quick"><button type="button" id="measure">Measure</button> <button type="button" id="wave" data-in="wall">Read the wave</button> <button type="button" id="top">To the peak</button> <button type="button" id="wipe">Clear the dots</button></div>
+            </div>
+          </figure>
+          <figure class="view of-graph">
+            <figcaption><h2><span data-in="wall gaas cut">How many get through?</span><span data-in="tip">How strong is the current?</span><span data-in="glass">How many get through at one knock?</span><span data-in="alpha">How long does it take?</span><span data-in="leak">How much is still there?</span></h2>
+              <span class="keys"><button type="button" data-show="eq" data-in="wall tip glass alpha gaas cut leak" aria-pressed="false">the equation</button> <button type="button" data-show="exact" data-in="wall" aria-pressed="false" style="--key:#5fd0b8;--dash:dotted">the exact one</button> <button type="button" data-show="zoom" data-in="gaas" aria-pressed="false" style="--key:#f4f4f4">zoom in</button></span>
+            </figcaption>
+            <canvas id="curve" role="img" aria-label="Graph of what the lab has measured so far"></canvas>
+          </figure>
+          <div class="set">
+            <section>
+              <h2><span data-in="wall">The wall and the electron</span><span data-in="tip">The tip and the metal</span><span data-in="glass">The glass and the field</span><span data-in="alpha">The alpha particle</span><span data-in="gaas leak cut">The two walls</span></h2>
+              <div class="quick" data-in="gaas leak cut" role="group" aria-label="Experiment with two walls"><button type="button" data-two="gaas">send electrons</button> <button type="button" data-two="leak">hold one</button> <button type="button" data-two="cut">cut a wall in half</button></div>
+              <div class="knobs">
+                <div data-in="wall"><label for="d">Thickness</label><i class="tex" data-tex="d"></i><input id="d" inputmode="decimal" autocomplete="off"><em>nm</em><input type="range" id="d-r" aria-label="Thickness of the wall, in nanometres"></div>
+                <div data-in="wall"><label for="V">Height</label><i class="tex" data-tex="V_0"></i><input id="V" inputmode="decimal" autocomplete="off"><em>eV</em><input type="range" id="V-r" aria-label="Height of the wall, in electronvolts"></div>
+                <div data-in="wall"><label for="E">Energy</label><i class="tex" data-tex="E"></i><input id="E" inputmode="decimal" autocomplete="off"><em>eV</em><input type="range" id="E-r" aria-label="Energy of the electron, in electronvolts"></div>
+                <div data-in="tip"><label for="gap">Distance</label><i class="tex" data-tex="d"></i><input id="gap" inputmode="decimal" autocomplete="off"><em>nm</em><input type="range" id="gap-r" aria-label="Distance from the tip to the metal, in nanometres"></div>
+                <div data-in="tip"><label for="phi">Work function</label><i class="tex" data-tex="\phi"></i><input id="phi" inputmode="decimal" autocomplete="off"><em>eV</em><input type="range" id="phi-r" aria-label="Work function of the metal, in electronvolts"></div>
+                <div data-in="glass"><label for="F">Field</label><i class="tex" data-tex="\mathcal E"></i><input id="F" inputmode="decimal" autocomplete="off"><em>V per nm</em><input type="range" id="F-r" aria-label="Field in the glass, in volts per nanometre"></div>
+                <div data-in="glass"><label for="ox">Glass</label><i class="tex" data-tex="d"></i><input id="ox" inputmode="decimal" autocomplete="off"><em>nm</em><input type="range" id="ox-r" aria-label="Thickness of the glass, in nanometres"></div>
+                <div data-in="alpha"><label for="Ea">Energy</label><i class="tex" data-tex="E"></i><input id="Ea" inputmode="decimal" autocomplete="off"><em>MeV</em><input type="range" id="Ea-r" aria-label="Energy of the alpha particle, in megaelectronvolts"></div>
+                <div data-in="gaas"><label for="Eg">Energy</label><i class="tex" data-tex="E"></i><input id="Eg" inputmode="decimal" autocomplete="off"><em>meV</em><input type="range" id="Eg-r" aria-label="Energy of the electrons, in millielectronvolts"></div>
+                <div data-in="gaas leak"><label for="w">Each wall</label><i class="tex" data-tex="d"></i><input id="w" inputmode="decimal" autocomplete="off"><em>nm</em><input type="range" id="w-r" aria-label="Thickness of each wall, in nanometres"></div>
+                <div data-in="cut"><label for="g">Gap</label><i class="tex" data-tex="L"></i><input id="g" inputmode="decimal" autocomplete="off"><em>nm</em><input type="range" id="g-r" aria-label="Gap between the two halves, in nanometres"></div>
+              </div>
+              <div class="quick" data-in="wall" role="group" aria-label="Thickness of the wall"><button type="button" data-set="d=0.5">0.5 nm</button> <button type="button" data-set="d=1">1 nm</button> <button type="button" data-set="d=2">2 nm</button></div>
+              <div class="quick" data-in="wall" role="group" aria-label="Two walls to compare"><span>Compare</span> <button type="button" data-set="V=3 E=1 d=1">the high one</button> <button type="button" data-set="V=2 E=1 d=2">the thick one</button></div>
+              <div class="quick" data-in="tip" role="group" aria-label="Distance of the tip"><button type="button" data-set="gap=0.4">0.4 nm</button> <button type="button" data-set="gap=0.5">0.5 nm</button> <button type="button" data-set="gap=0.6">0.6 nm</button></div>
+              <div class="quick" data-in="tip" role="group" aria-label="What the scale of the tip shows"><span>Read</span> <button type="button" data-set="ruler=1">the true distance</button> <button type="button" data-set="ruler=2">twice as much</button></div>
+              <div class="quick" data-in="glass" role="group" aria-label="Field in the glass"><button type="button" data-set="F=0">no field</button> <button type="button" data-set="F=0.5">0.5 V/nm</button> <button type="button" data-set="F=1">1 V/nm</button></div>
+              <div class="quick" data-in="glass" role="group" aria-label="Thickness of the glass"><span>Glass</span> <button type="button" data-set="ox=3">3 nm</button> <button type="button" data-set="ox=8">8 nm</button></div>
+              <div class="quick" data-in="alpha" role="group" aria-label="Nucleus"><button type="button" data-set="atom=U">uranium-238</button> <button type="button" data-set="atom=Po">polonium-212</button></div>
+              <div class="quick" data-in="alpha" role="group" aria-label="Energy in uranium"><span>Uranium</span> <button type="button" data-set="atom=U Ea=4.27">4.27 MeV</button> <button type="button" data-set="atom=U Ea=4.697">10% more</button></div>
+              <div class="quick" data-in="gaas leak" role="group" aria-label="Thickness of each wall"><span>Each wall</span> <button type="button" data-set="w=5.2">5.2 nm</button> <button type="button" data-set="w=6.2">6.2 nm</button> <button type="button" data-set="w=7.2">7.2 nm</button></div>
+              <div class="quick" data-in="leak" role="group" aria-label="Time"><span>Time</span> <button type="button" data-set="t=1">1 ps</button> <button type="button" data-set="t=2">2 ps</button> <button type="button" data-set="t=10">10 ps</button></div>
+            </section>
+            <section>
+              <h2>What the lab reads</h2>
+              <table class="reads" id="reads"><tbody></tbody></table>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section class="paper-sheet" aria-labelledby="eq-title">
+        <h2 id="eq-title">The equations, with your numbers</h2>
+        <p id="eq-say"></p>
+        <ol id="equations"></ol>
+        <p class="small" id="eq-small"></p>
+      </section>
+    </div>
+
+    <div class="foot">
+      <section class="task" id="task" aria-labelledby="task-name">
+        <h2 id="task-name"></h2>
+        <div class="task-q"><p id="task-q"></p><div class="guess" id="task-guess" role="group" aria-label="Your prediction"></div></div>
+        <div class="task-go">
+          <button type="button" id="task-set">Set it up</button>
+          <button type="button" id="task-check" aria-expanded="false" aria-controls="task-a">Check your answer</button>
+          <button type="button" id="task-prev" aria-label="Previous task">‹</button>
+          <button type="button" id="task-next" aria-label="Next task">›</button>
+          <button type="button" id="task-fold" aria-expanded="true">Hide</button>
+        </div>
+        <div class="task-a" id="task-a" aria-live="polite" hidden></div>
+      </section>
+      <div class="clock">
+        <button type="button" class="main" id="go">Make the wall thicker</button>
+        <button type="button" class="step" id="left" aria-label="A little less">‹</button>
+        <label class="scrub"><span class="sr" id="scrub-name">The main value of this experiment</span><input type="range" id="clock" min="0" max="1000" step="1"></label>
+        <button type="button" class="step" id="right" aria-label="A little more">›</button>
+        <output id="clock-out"></output>
+      </div>
+    </div>
+  </div>
+
+  <section class="tries band" aria-labelledby="tries-title">
+    <div><h2 id="tries-title">All fifteen tasks</h2>
+    <p>The same tasks as at the foot of the lab. Each one starts from an example of the lectures. Two of them go one step further. Make your prediction first, and then see whether the lab agrees with you.</p></div>
+    <ol id="tries">
+      <li data-task='{"exp":"wall"}' data-guess="1 in 6|1 in 40|1 in 400" data-right="1" data-why="That’s how much weaker the wave gets: 6.5 times. For the chance, you have to square it.||For that, the wall would have to be about 0.7 nm thick. Try it.">
+        <h3>Half a nanometre</h3>
+        <p class="q"><span class="ask">An electron has 1 eV. It meets a wall of 2 eV that’s half a nanometre thick. A ball would always come back. Predict: how many electrons get through?</span> <span class="then">Then press “Measure”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About 1 in 40, or 2.35%. <span class="more">The energy is half the height, so κ is as large as k. Then (9.4) gets short: T is one over cosh² κd. With κd = 2.56, that’s 1 over 6.52, squared.</span></p></details>
+        <p class="from"><a href="../#lecture-9">Lecture 9</a>, 11:45: the wall, exactly</p>
+      </li>
+      <li data-task='{"exp":"wall"}' data-guess="Longer|Shorter|The same" data-right="2" data-why="Then the electron would have lost energy in the wall. But it’s only the chance that gets smaller, not the energy.|Then the electron would have gained energy in the wall. But nobody gives it any.|">
+        <h3>Behind the wall</h3>
+        <p class="q"><span class="ask">Behind the wall, the wave is weaker. Predict: what about its wavelength, compared with the wave in front?</span> <span class="then">Then press “Read the wave”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">The same: 1.23 nm. <span class="more">This state has one energy, and it belongs to the whole wave. Fewer electrons get through, but each one that does has its full electronvolt. The lab finds the wavelength from the turns of the wave behind the wall.</span></p></details>
+        <p class="from"><a href="../#lecture-9">Lecture 9</a>, 11:45: the wall, exactly</p>
+      </li>
+      <li data-task='{"exp":"wall","ready":1}' data-guess="Half as many|A quarter|Less than a hundredth" data-right="2" data-why="That’s how a wire works: twice as long, half the current. But in a wall, each bit of thickness takes the same share of what’s left.|So you thought of a square. But it’s an exponential, and it falls much faster.|">
+        <h3>Twice as thick</h3>
+        <p class="q"><span class="ask">At half a nanometre, 2.35% get through. Now make the wall twice as thick. Predict: how many get through?</span> <span class="then">Then press “1 nm”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Less than a hundredth: only 0.0142%, or 1 in 7,000. <span class="more">Twice the thickness squares the exponential. Only the number in front stays the same, because there are still just two edges.</span></p></details>
+        <p class="from"><a href="../#lecture-9">Lecture 9</a>, 15:23: twice as thick</p>
+      </li>
+      <li data-task='{"exp":"wall","d":0.05}' data-guess="0.02 nm|0.2 nm|2 nm" data-right="1" data-why="That’s a tenth of an atom. So thin a layer takes only a fifth of the electrons.||With 2 nm more, you lose nine powers of ten, and not one." data-graph>
+        <h3>Ten times less</h3>
+        <p class="q"><span class="ask">Here’s the question of this lab: how much thicker does a wall have to be to let ten times less through? Predict it for our wall, with 1 eV missing.</span> <span class="then">Then press “Make the wall thicker”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">0.225 nm. It’s the 0.22 nm of lecture 9, about the width of an atom. And it’s the same everywhere on the line. <span class="more">Each line on this scale is a factor of a hundred. So a straight line means: every 0.22 nm, you lose nine of ten electrons. Only below 0.4 nm, the line bends. Press “the equation” and “the exact one” to see why: (9.5) needs a thick wall, and (9.4) doesn’t.</span></p></details>
+        <p class="from"><a href="../#lecture-9">Lecture 9</a>, 15:23: twice as thick</p>
+      </li>
+      <li data-task='{"exp":"wall","V":3,"d":1}' data-guess="The high one|The thick one|Both the same" data-right="0" data-why="|It’s the other way round. Twice the height adds only 41% to the exponent, but twice the thickness doubles it.|That’s what you get if height times thickness counts. But the height sits under a square root.">
+        <h3>High or thick?</h3>
+        <p class="q"><span class="ask">The first wall stands 2 eV above the electron, and it’s 1 nm thick. The second one stands only 1 eV above it, but it’s 2 nm thick. Predict: which one lets more electrons through?</span> <span class="then">Then press “the high one” and “the thick one”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">The high one, and by far: 360 times more. <span class="more">What counts is the area under κ, and κ grows only like the square root of the height. Lecture 11 gets a factor of 400 from this area. The lab also counts the number in front.</span></p></details>
+        <p class="from"><a href="../#lecture-11">Lecture 11</a>, 4:37: through any wall</p>
+      </li>
+      <li data-task='{"exp":"tip","ready":1}' data-guess="0.19 nA|0.4 nA|1.3 nA" data-right="2" data-why="That would be right if the current went like one over the distance. But it’s an exponential.|That’s right for the wall of lecture 9, where 1 eV is missing. But here, 4.5 eV are missing.|">
+        <h3>A tenth of a nanometre</h3>
+        <p class="q"><span class="ask">A sharp tip hangs half a nanometre above a metal, and the meter shows 0.15 nA. Now move it closer by a tenth of a nanometre, less than half an atom. Predict the current.</span> <span class="then">Then press “0.4 nm”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">1.3 nA, so 8.8 times as much. <span class="more">In this gap, 0.106 nm is enough for a factor of ten. That’s how a tip feels atoms: over an atom that’s missing, the current drops to almost nothing.</span></p></details>
+        <p class="from"><a href="../#lecture-10">Lecture 10</a>, 9:19: the ruler</p>
+      </li>
+      <li data-task='{"exp":"tip","ruler":2,"gap":0.3}' data-guess="Half as large|Twice as large|Four times as large" data-right="2" data-why="Less distance for the same change of the current makes the line steeper. So φ gets larger.|That’s how much steeper the line gets. But φ goes with the square of the slope.|" data-graph>
+        <h3>The mistake of 1981</h3>
+        <p class="q"><span class="ask">In 1981, Binnig and Rohrer moved a tip and read φ from the slope of the line. They got hardly 1 eV, far too little for a metal. Their tip had moved only half as far as they thought. Predict: how large was φ in reality, compared with their number?</span> <span class="then">Then press “Pull the tip away”, and after that, “the true distance”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Four times as large. Here, 1.1 eV turns into 4.5 eV. <span class="more">Half the distance means twice the slope, and (10.6) squares it. They checked how far the tip moves, and found more than 4 eV. Now they knew that the gap was really empty. In 1986, it brought them a Nobel Prize.</span></p></details>
+        <p class="from"><a href="../#lecture-10">Lecture 10</a>, 9:19: the ruler</p>
+      </li>
+      <li data-task='{"exp":"glass"}' data-guess="8 nm|3.1 nm|1 nm" data-right="1" data-why="The glass is still 8 nm thick. But behind 3.1 nm, the electron’s energy is above it, so it’s no wall any more.||Then the wall would lose all of its 3.1 eV within 1 nm. That takes a field of 3.1 V per nm.">
+        <h3>How thick is it now?</h3>
+        <p class="q"><span class="ask">Eight nanometres of glass stand 3.1 eV above the electrons in the silicon. Now a field of 1 volt per nanometre pulls at them. Predict: how thick is the wall now, for an electron?</span> <span class="then">Then press “1 V/nm”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">3.1 nm. <span class="more">The wall starts at 3.1 eV, and it loses 1 eV for each nanometre. Behind this point, the electron runs through the rest of the glass by itself.</span></p></details>
+        <p class="from"><a href="../#lecture-11">Lecture 11</a>, 16:34: a wall we can tilt</p>
+      </li>
+      <li data-task='{"exp":"glass","F":0.5,"ready":1}' data-guess="2 times|1,000 times|100 billion times" data-right="2" data-why="That’s what a resistor would do. But here, the field makes the wall thinner.|That’s the right idea, but it’s much more. The exponent falls from 48 to 24.|">
+        <h3>Twice the field</h3>
+        <p class="q"><span class="ask">The field is half a volt per nanometre, and almost nothing gets through. Now double it. Predict: how much does the current grow?</span> <span class="then">Then press “1 V/nm”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">More than 100 billion times. <span class="more">Twice the field makes the wall half as thick, and the exponent falls from 48 to 24. In lecture 11, writing one bit takes ten months at half a volt per nanometre, and a fifth of a millisecond at one. That’s a switch, made of an exponential.</span></p></details>
+        <p class="from"><a href="../#lecture-11">Lecture 11</a>, 16:34: a wall we can tilt</p>
+      </li>
+      <li data-task='{"exp":"glass","ready":1}' data-guess="4 years|4 days|About a second" data-right="2" data-why="For that, the glass would have to be about 4.6 nm thick.|For that, the glass would have to be about 4.1 nm thick.|">
+        <h3>Three instead of eight</h3>
+        <p class="q"><span class="ask">A flash memory keeps a bit as electrons behind 8 nm of glass. To write faster, let’s make the glass only 3 nm thin. Predict: how long does an electron stay there?</span> <span class="then">Then press “3 nm”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About a second. Behind 8 nm, it would outlive the universe. <span class="more">An electron in there knocks 10¹⁵ times each second. At 3 nm, one knock in 10¹⁵ gets through. Lecture 11 says two seconds, because (11.2) leaves out the number in front. Real cells use 7 to 8 nm: each time you write, the glass gets a few more defects, and electrons use them as stepping stones.</span></p></details>
+        <p class="from"><a href="../#lecture-11">Lecture 11</a>, 20:02: a bit that stays</p>
+      </li>
+      <li data-task='{"exp":"alpha","ready":1}' data-guess="10% sooner|10 times sooner|2,000 times sooner" data-right="2" data-why="That would be right if only the speed counted. But the energy sits in the exponent.|It’s much more. The exponent is 88, so even a small change of it counts a lot.|">
+        <h3>Ten percent more</h3>
+        <p class="q"><span class="ask">In uranium-238, an alpha particle has 4.27 MeV, and the wall is up to 28 MeV high. So it takes billions of years until half of the atoms have let it out. Now give it 10% more energy. Predict: how much sooner does it get out?</span> <span class="then">Then press “10% more”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">More than 2,000 times sooner. <span class="more">The wall gets lower and thinner at the same time, so the exponent falls from 88 to 80. That’s why some nuclei live for billions of years, and others for less than a microsecond. Press “polonium-212” to see one.</span></p></details>
+        <p class="from"><a href="../#lecture-11">Lecture 11</a>, 12:48: knock, knock</p>
+      </li>
+      <li data-task='{"exp":"two","two":"gaas","Eg":5}' data-guess="1 in 10,000|1 in 200|All of them" data-right="2" data-why="That’s 1/100 times 1/100. It forgets the echoes that run back and forth between the walls.|That’s right for balls: there, you add up the chances of all paths. But a wave adds up first, and then you square.|" data-graph>
+        <h3>Two walls in a row</h3>
+        <p class="q"><span class="ask">Each of these two walls lets about 1 in 100 electrons through. They stand one behind the other, 4 nm apart. Predict: at the best energy, how many electrons get through both?</span> <span class="then">Then press “Turn up the energy”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">All of them, at 115.4 meV. <span class="more">Between the walls, echoes run back and forth. At this energy, they’re all in step, and so many small waves add up to a full one. Press “zoom in”: the peak is only 0.69 meV wide. Press “the equation” to compare its shape with (12.4).</span></p></details>
+        <p class="from"><a href="../#lecture-12">Lecture 12</a>, 4:49: in step, out of step, and 8:45: the shape of the peak</p>
+      </li>
+      <li data-task='{"exp":"two","two":"leak"}' data-guess="Nothing|About a third|99%" data-right="1" data-why="A hundred knocks with 1 in 100 each, and it’s gone? No: each knock only takes 1% of what’s left.||That’s after one single knock. But in a picosecond, it knocks about 100 times, if you count both walls." data-graph>
+        <h3>One picosecond later</h3>
+        <p class="q"><span class="ask">Now put one electron into the level between the walls, and let it go. In a picosecond, it knocks 52 times on each wall, and each time, 1 in 100 gets through. Predict: how much of it is still there after 1 ps?</span> <span class="then">Then press “Let it go”, and after that, “1 ps”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About a third: 35%. <span class="more">After 2 ps, it’s 12%. So in each picosecond, the same share of what’s left gets out. That’s an exponential, and its lifetime is ħ/Γ: the narrower the peak, the longer the electron stays.</span></p></details>
+        <p class="from"><a href="../#lecture-12">Lecture 12</a>, 12:45: one level that leaks</p>
+      </li>
+      <li data-task='{"exp":"two","two":"leak","t":10}' data-guess="0.2 nm thicker|2 nm thicker|10 times as thick" data-right="1" data-why="That’s the step for the glass and for the wall of lecture 9. But here, the electron moves as if it were much lighter.||That would be 52 nm. Then it would stay for more than 4,000 years.">
+        <h3>Hold it longer</h3>
+        <p class="q"><span class="ask">One step past the lecture: the electron stays for 0.95 ps. You want to hold it ten times longer. Predict: how much thicker does each wall have to be?</span> <span class="then">Then try other walls. Press “Let it go” each time, and look at the lifetime.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">2 nm thicker: with 7.2 nm, it stays for 9.3 ps. <span class="more">It’s the question of this lab once more, with a new answer. In gallium arsenide, an electron moves as if it had only 0.067 of its mass, and only 0.18 eV are missing. So κ is small, and the wave reaches far into the wall. With ten times more time, the peak gets ten times narrower.</span></p></details>
+        <p class="from"><a href="../#lecture-12">Lecture 12</a>, 12:45: one level that leaks, and one step further</p>
+      </li>
+      <li data-task='{"exp":"two","two":"cut","ready":1}' data-guess="Still 1 in 7,000|1 in 40|All of them" data-right="2" data-why="The wave meets just as much wall as before, that’s true. But now there’s a gap, and in this gap, echoes can add up.|That’s one half alone. You’d think that the second half can only make it worse. But it sends an echo back.|" data-graph>
+        <h3>Cut the wall in half</h3>
+        <p class="q"><span class="ask">One step past the lectures: take the wall of 1 nm from the start. Only 1 in 7,000 electrons get through. Now cut it in half, and pull the two halves apart. Predict: at the best gap, how many get through?</span> <span class="then">Then press “Pull the halves apart”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">All of them, when the gap is 0.307 nm wide. <span class="more">It’s a quarter of a wavelength, and it works again for each half wavelength more. But the gap has to fit to about 0.005 nm, much less than an atom. So in lecture 12, you leave the walls as they are, and tune the energy instead.</span></p></details>
+        <p class="from"><a href="../#lecture-9">Lecture 9</a>, 15:23: twice as thick, and <a href="../#lecture-12">Lecture 12</a>, 4:49: in step, out of step, and one step further</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="method band" aria-labelledby="how-title">
+    <h2 id="how-title">What the lab does, and what it leaves out</h2>
+    <div>
+      <p><strong>What is put in, and what comes out.</strong> The lab knows the shape of each wall, the energy and the mass, and Schrödinger’s equation for one energy. Like the lecture, it starts behind the wall with a single wave that runs to the right, and it walks back to the entrance. But it does so in hundreds of small steps, without any exponentials, and without the area under κ. In front of the wall, it takes the wave apart into what comes in and what goes back. So every chance comes out of this walk. For the electron that’s held between two walls, the lab solves the equation in time, 1,600 steps for 10 picoseconds. At the start, the electron sits in the level that the well would have if its walls never ended. The lifetime comes from the share that’s left, and the width of the peak comes from the dots in the graph. Near a peak, the lab sets its dots closer together.</p>
+      <p><strong>Read the pictures with care.</strong> The dashed golden line is the energy, and the blue wave swings around it. It’s the real part of ψ, and the pale line is its length. Behind a thick wall, you wouldn’t see the wave any more. So the lab draws it taller, and says how much. The red-gold area is the part of a tilted or round wall that the particle has to get through. In the picture with one electron, the blue hill is |ψ|². Lilac dots in the graph are from other settings. Open dots show where a wrong scale put them. After a sweep over two walls, the lab goes back to the first peak.</p>
+      <p><strong>Left out:</strong> electrons don’t push each other here, and nothing shakes the wall. The meter of the tip is set to the 0.15 nA of lecture 10, at 0.5 nm and 4.5 eV, and only the changes count. In reality, the image charge lowers the wall in front of a metal, and a tip has more than one atom. For the glass, the lab adds up the current of electrons with all energies up to 1 eV below the top of the silicon’s sea, as if they moved with their full mass. An alpha particle doesn’t have to be formed first here, and the nucleus is a box with a sharp edge. So these times are only right within a factor of about ten. In gallium arsenide, no heat and no rough layers disturb the echoes. Cheat sheets: <a href="../Video_09_Through_the_Wall_cheat_sheet.pdf">9</a>, <a href="../Video_10_Feeling_Atoms_with_a_Current_cheat_sheet.pdf">10</a>, <a href="../Video_11_A_Wall_of_Any_Shape_cheat_sheet.pdf">11</a> and <a href="../Video_12_Two_Walls_Let_Everything_Through_cheat_sheet.pdf">12</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p>Part of <a href="../">Applied Quantum Mechanics</a>, a lecture course in 30 videos by Professor Nano. SI units throughout.</p>
+  <p><a href="./">All labs</a><a href="https://professornano.me">professornano.me</a></p>
+</footer>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/lab-kit.js"></script>
+<script src="../assets/wall-engine.js"></script>
+<script src="../assets/wall-lab.js"></script>
+</body>
+</html>
