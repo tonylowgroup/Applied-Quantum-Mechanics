@@ -18,6 +18,14 @@ LABS = [                     # one dict per lab; its page lies in labs/, its pic
          heading='Who runs around the flux?', alt='a loop of superconductor with two junctions, its rows of clocks, and the current that it can carry against the field',
          text='Lab 3, two slits, out of metal: cool a ring until its flux comes in steps, send a current through an insulator without any voltage, and build a loop that feels the field of the Earth. Four times, you find out who runs around the flux: single electrons, or pairs. Fifteen short tasks ask for your prediction first.',
          readme='Find the charge that runs around a magnetic flux, four times: behind a coil, in a cold ring, in a Josephson junction, and in a loop with two of them.'),
+    dict(n=4, file='one-arrow-two-answers.html', image='lab_04_one_arrow_two_answers.png', name='One arrow, two answers', lectures=[18],
+         heading='Does a magnet read or change?', alt='two magnets in a row, two spots of silver atoms on a screen, and the share of the upper spot for every tilt',
+         text='Lab 4, one arrow, two answers: send silver atoms through the magnet of 1922, tilt the next magnet, and put several in a row. Then bring two beams back together, and find the arrow of a beam that nobody has told you about. Fifteen short tasks ask for your prediction first.',
+         readme='Send silver atoms through the magnet of Stern and Gerlach, tilt it, put several in a row, and find the arrow of an unknown beam.'),
+    dict(n=5, file='one-wall-then-two.html', image='lab_05_one_wall_then_two.png', name='One wall, then two', lectures=[9, 10, 11, 12],
+         heading='How thick is a wall for a wave?', alt='two walls with a tall wave between them, and the sharp peak of the electrons that get through both',
+         text='Lab 5, one wall, then two: send electrons through a wall, feel a metal with a tip, tilt the glass of a flash memory, and wait for uranium. One question comes back again and again: how much thicker does a wall have to be to let ten times less through? In the end, you put two walls in a row. Fifteen short tasks ask for your prediction first.',
+         readme='Send electrons through a wall, feel a metal with a tip, tilt the glass of a flash memory, wait for uranium, and then put two walls in a row.'),
 ]
 
 PARTS = [

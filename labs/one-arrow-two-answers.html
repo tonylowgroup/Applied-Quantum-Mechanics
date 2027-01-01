@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lab 4: One arrow, two answers</title>
+<meta name="claude:search" content="Interactive lab on the Stern-Gerlach experiment and spin one half, part of the Applied Quantum Mechanics lecture course. Students send silver atoms through the magnet of 1922, measure the Bohr magneton, tilt a second magnet and count the two spots, put magnets in a row, bring two beams back together, and find the arrow (Bloch vector, density matrix) of an unknown beam. The lab pulls a wave with two amplitudes apart step by step, lets each atom land at one place, and compares the counts with the equations of lecture 18.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Send silver atoms through the magnet of 1922, tilt the next magnet, put several in a row, and find the arrow of an unknown beam.">
+<meta name="theme-color" content="#191a1d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lab 4: One arrow, two answers">
+<meta property="og:description" content="What does a magnet do to an arrow: read it, or change it? Count silver atoms and find out.">
+<meta property="og:url" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/labs/one-arrow-two-answers.html">
+<meta property="og:image" content="https://tonylowgroup.github.io/Applied-Quantum-Mechanics/images/lab_04_one_arrow_two_answers.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a9eff'/%3E%3Cpath d='M9 7v18M15 7l8 9-8 9' stroke='%23191a1d' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/labs.css">
+</head>
+<body>
+<nav class="band wide">
+  <a class="brand" href="../">Applied Quantum Mechanics</a>
+  <span><a href="../#cheat-sheets">Cheat sheets</a><a href="../#lectures">Lectures</a><a href="../#homework">Homework</a><a href="./" aria-current="true">Labs</a></span>
+</nav>
+
+<main>
+  <div class="lab spins" id="lab" data-exp="plate">
+    <header>
+      <h1>Lab 4: One arrow, two answers</h1>
+      <p>What does a magnet do to an arrow: read it, or change it? Count silver atoms behind one magnet, two, three and more, and then find the arrow of an unknown beam (<a href="../#lecture-18">lecture 18</a>).</p>
+    </header>
+
+    <div class="bench" id="bench">
+      <div class="main-side">
+        <div class="shapes" role="group" aria-label="Experiment">
+          <button type="button" data-exp="plate" aria-pressed="true"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M5 14c9-10 21-10 30 0M5 14c9 10 21 10 30 0"/></svg><span>The plate of 1922</span></button>
+          <button type="button" data-exp="tilt" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="3"/><path d="M10 18v-8M7.8 12.2 10 10l2.2 2.2"/><rect x="23" y="7" width="14" height="14" rx="3" transform="rotate(30 30 14)"/></svg><span>Tilt the magnet</span></button>
+          <button type="button" data-exp="three" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="2" y="9" width="9" height="10" rx="2"/><rect x="15.5" y="9" width="9" height="10" rx="2"/><rect x="29" y="9" width="9" height="10" rx="2"/><path d="M11 14h4.5M24.5 14H29"/></svg><span>Three in a row</span></button>
+          <button type="button" data-exp="many" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M5 20V8M12.5 19.2l2.5-10.6M20 17l7-8M27 14.5l10.500-2M30 18l8 3"/></svg><span>Many in a row</span></button>
+          <button type="button" data-exp="box" aria-pressed="false"><svg viewBox="0 0 40 28" aria-hidden="true"><circle cx="20" cy="14" r="11.500"/><ellipse cx="20" cy="14" rx="11.500" ry="4"/><path d="M20 14l6-7"/></svg><span>An unknown beam</span></button>
+        </div>
+
+        <div class="board">
+          <figure class="view" id="picture">
+            <canvas id="space" role="img" aria-label="The experiment: an oven, one or more magnets, and the plate or screen where the atoms land"></canvas>
+            <div class="under">
+              <p class="note" id="space-note" aria-live="polite"></p>
+              <div class="quick"><button type="button" id="many">At every tilt</button> <button type="button" id="unseal">Open the box</button> <button type="button" id="wipe">Clear the dots</button></div>
+            </div>
+          </figure>
+          <figure class="view of-graph">
+            <figcaption><h2><span data-in="plate">Where do they land?</span><span data-in="tilt">How many go along the magnet?</span><span data-in="three">How many say ↓ at the end?</span><span data-in="many">How many arrive?</span><span data-in="box">What does each axis say?</span></h2>
+              <span class="keys"><button type="button" data-show="eq" data-in="plate tilt three many" aria-pressed="false">the equation</button> <button type="button" data-show="balls" data-in="plate" aria-pressed="false" style="--key:#b9bdc6;--dash:dotted">little magnets</button> <button type="button" data-show="photon" data-in="tilt" aria-pressed="false" style="--key:#b9bdc6;--dash:dotted">a photon</button></span>
+            </figcaption>
+            <canvas id="curve" role="img" aria-label="Graph of what the lab has counted so far"></canvas>
+          </figure>
+          <div class="set">
+            <section>
+              <h2><span data-in="plate">The magnet and the beam</span><span data-in="tilt">The second magnet</span><span data-in="three">The middle magnet</span><span data-in="many">The row</span><span data-in="box">The source and the question</span></h2>
+              <div class="knobs">
+                <div data-in="plate"><label for="slope">Slope</label><i class="tex" data-tex="|dB_z/dz|"></i><input id="slope" inputmode="decimal" autocomplete="off"><em>T per m</em><input type="range" id="slope-r" aria-label="How much the field changes along z, in tesla per metre"></div>
+                <div data-in="plate"><label for="v">Speed</label><i class="tex" data-tex="v"></i><input id="v" inputmode="decimal" autocomplete="off"><em>m/s</em><input type="range" id="v-r" aria-label="Speed of the atoms, in metres per second"></div>
+                <div data-in="tilt"><label for="th">Tilt</label><i class="tex" data-tex="\theta"></i><input id="th" inputmode="decimal" autocomplete="off"><em>degrees</em><input type="range" id="th-r" aria-label="Tilt of the second magnet, in degrees"></div>
+                <div data-in="three"><label for="mid">Tilt</label><i class="tex" data-tex="\theta"></i><input id="mid" inputmode="decimal" autocomplete="off"><em>degrees</em><input type="range" id="mid-r" aria-label="Tilt of the middle magnet, in degrees"></div>
+                <div data-in="many"><label for="N">Magnets</label><i class="tex" data-tex="N"></i><input id="N" inputmode="numeric" autocomplete="off"><em>in a row</em><input type="range" id="N-r" aria-label="Number of magnets in the row"></div>
+              </div>
+              <div class="quick" data-in="plate" role="group" aria-label="Speed of the atoms"><span>Speeds</span> <button type="button" data-oven="0">all alike</button> <button type="button" data-oven="1">as from the oven</button></div>
+              <div class="quick" data-in="plate" role="group" aria-label="What the lab reads"><span>Read the</span> <button type="button" data-read="mm">distance</button> <button type="button" data-read="mu">strength</button></div>
+              <div class="quick" data-in="tilt" role="group" aria-label="Tilt of the second magnet"><button type="button" data-th="0">0°</button> <button type="button" data-th="36.87">37°</button> <button type="button" data-th="60">60°</button> <button type="button" data-th="90">90°</button> <button type="button" data-th="180">180°</button></div>
+              <div class="quick" data-in="three" role="group" aria-label="The middle magnet"><span>Middle magnet</span> <button type="button" data-there="1">in</button> <button type="button" data-there="0">out</button></div>
+              <div class="quick" data-in="three" role="group" aria-label="Tilt of the middle magnet"><button type="button" data-mid="0">0°</button> <button type="button" data-mid="45">45°</button> <button type="button" data-mid="90">90°</button></div>
+              <div class="quick" data-in="three" role="group" aria-label="What goes on behind the middle magnet"><span>Goes on:</span> <button type="button" data-gate="up">along its axis</button> <button type="button" data-gate="down">the other way</button> <button type="button" data-gate="look">both, and look</button> <button type="button" data-gate="join">both, together again</button></div>
+              <div class="quick" data-in="many" role="group" aria-label="Number of magnets"><button type="button" data-n="1">1</button> <button type="button" data-n="2">2</button> <button type="button" data-n="5">5</button> <button type="button" data-n="10">10</button> <button type="button" data-n="18">18</button></div>
+              <div class="quick" data-in="box" role="group" aria-label="Known sources"><span>Source</span> <button type="button" data-src="oven">the oven</button> <button type="button" data-src="right">→</button> <button type="button" data-src="i">(1; i)/√2</button> <button type="button" data-src="iron">¾ ↑, ¼ ↓</button></div>
+              <div class="quick" data-in="box" role="group" aria-label="Sealed boxes"><span>Sealed box</span> <button type="button" data-src="1">1</button> <button type="button" data-src="2">2</button> <button type="button" data-src="3">3</button> <button type="button" data-src="4">4</button></div>
+              <div class="quick" data-in="box" role="group" aria-label="Axis of the magnet"><span>Ask along</span> <button type="button" data-ax="x">x</button> <button type="button" data-ax="y">y</button> <button type="button" data-ax="z">z</button></div>
+            </section>
+            <section>
+              <h2>What the lab reads</h2>
+              <table class="reads" id="reads"><tbody></tbody></table>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section class="paper-sheet" aria-labelledby="eq-title">
+        <h2 id="eq-title">The equations, with your numbers</h2>
+        <p id="eq-say"></p>
+        <ol id="equations"></ol>
+        <p class="small" id="eq-small"></p>
+      </section>
+    </div>
+
+    <div class="foot">
+      <section class="task" id="task" aria-labelledby="task-name">
+        <h2 id="task-name"></h2>
+        <div class="task-q"><p id="task-q"></p><div class="guess" id="task-guess" role="group" aria-label="Your prediction"></div></div>
+        <div class="task-go">
+          <button type="button" id="task-set">Set it up</button>
+          <button type="button" id="task-check" aria-expanded="false" aria-controls="task-a">Check your answer</button>
+          <button type="button" id="task-prev" aria-label="Previous task">‹</button>
+          <button type="button" id="task-next" aria-label="Next task">›</button>
+          <button type="button" id="task-fold" aria-expanded="true">Hide</button>
+        </div>
+        <div class="task-a" id="task-a" aria-live="polite" hidden></div>
+      </section>
+      <div class="clock">
+        <button type="button" class="main" id="go">Send the atoms</button>
+        <button type="button" class="step" id="left" aria-label="A little earlier">‹</button>
+        <label class="scrub"><span class="sr" id="scrub-name">How many atoms have been sent</span><input type="range" id="clock" min="0" max="1000" step="1"></label>
+        <button type="button" class="step" id="right" aria-label="A little later">›</button>
+        <output id="clock-out"></output>
+      </div>
+    </div>
+  </div>
+
+  <section class="tries band" aria-labelledby="tries-title">
+    <div><h2 id="tries-title">All fifteen tasks</h2>
+    <p>The same tasks as at the foot of the lab. Each one starts from an example of the lecture. Three of them go one step further. Make your prediction first, and then see whether the lab agrees with you.</p></div>
+    <ol id="tries">
+      <li data-task='{"exp":"plate"}' data-guess="One wide smear|Two lines|One line in the middle" data-right="1" data-why="Little magnets would do that: in the oven, they point every way. Press “little magnets” above the graph to compare.||That’s what you get when the field is the same everywhere. Set its slope to 0, and try.">
+        <h3>Through the magnet of 1922</h3>
+        <p class="q"><span class="ask">Silver atoms leave a hot oven, and their arrows point every way. They fly through a magnet 3.5 cm long, with a field that’s stronger near the upper pole. Predict: what do you see on the plate?</span> <span class="then">Then press “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Two lines, 0.21 mm apart, and nothing in between. <span class="more">In 1922, Stern and Gerlach found 0.2 mm. Each atom gives one of two answers, up or down. At the left and right ends of the plate, the field is weaker, so the lines come closer together. A real oven sends slow atoms and fast ones. Press “as from the oven” and send new atoms: the lines get wide, but the middle stays almost empty.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 2:23: where two spots come from</p>
+      </li>
+      <li data-task='{"exp":"plate"}' data-guess="2 μ<sub>B</sub>|1 μ<sub>B</sub>|½ μ<sub>B</sub>" data-right="1" data-why="Then the two lines would be twice as far apart.||The spin is only ½ħ, so that’s a good guess. But spin counts double: that’s the factor g." data-graph>
+        <h3>How strong is a spin?</h3>
+        <p class="q"><span class="ask">Charge that flows around with one ħ makes a magnet of one Bohr magneton, μ<sub>B</sub>. A spin has only ½ħ. Predict: how strong is its magnet along the field?</span> <span class="then">Then send the atoms, and press “strength”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">One μ<sub>B</sub>, as much as a whole ħ of flowing charge. <span class="more">The lab takes the distance of the two lines, and reads (18.1) backwards. Now make the field steeper, or the atoms slower. The lines move apart, but the strength stays the same. The lab has this one μ<sub>B</sub> built in, so here you only learn how to read it. The evidence is the 0.2 mm on the plate of 1922.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 2:23: where two spots come from</p>
+      </li>
+      <li data-task='{"exp":"tilt","th":90}' data-guess="In the middle|Smeared out from left to right|In two spots" data-right="2" data-why="A small magnet that points up would fly straight on there. But each atom has to answer right or left.|Then some atoms would land in between. Look closely: nobody does.|">
+        <h3>On its side</h3>
+        <p class="q"><span class="ask">Keep only the atoms that say up. Send them through a second magnet that lies on its side, so it sorts by right and left. Predict: where do they land?</span> <span class="then">Then press “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">In two spots, half of them on the right and half on the left. <span class="more">Nobody lands in the middle. You choose the direction when you turn the magnet. But every direction has the same two answers.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 0:00: one arrow, two answers</p>
+      </li>
+      <li data-task='{"exp":"tilt","th":60}' data-guess="¾|½|¼" data-right="0" data-why="|That’s the share at 90°.|For a photon and its filter, that’s right. For a spin, half the angle counts." data-graph>
+        <h3>Sixty degrees</h3>
+        <p class="q"><span class="ask">The arrow points up, and the magnet is tilted by 60°. Predict: which share of the atoms goes along the magnet?</span> <span class="then">Then press “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Three quarters. Half of 60° is 30°, and the cosine of 30°, squared, is ¾. <span class="more">Up and down are opposite in the room. But as kets, they’re only 90° apart. So kets open half as wide as directions, and that’s where the half comes from.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 8:01: how often?</p>
+      </li>
+      <li data-task='{"exp":"tilt","th":36.87}' data-guess="+0.8 or −0.8|+1 or −1|Anything in between" data-right="1" data-why="0.8 is the average of many atoms. It’s not the answer of a single one.||No atom ever lands between the two spots." data-graph>
+        <h3>What can it show?</h3>
+        <p class="q"><span class="ask">Tilt the magnet by 37°. Its table n · σ has 0.8 and −0.8 on the diagonal. Predict: which numbers can one atom give, in units of ½ħ?</span> <span class="then">Then press “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">+1 or −1, for every tilt. <span class="more">The square of n · σ is one, whatever the direction. So its values are +1 and −1. But the average of all answers is 0.8. That’s the shadow of the arrow on the axis of the magnet.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 5:02: one question, two filters, and 10:42: the arrow comes back</p>
+      </li>
+      <li data-task='{"exp":"tilt"}' data-guess="At 90°|At 180°|Never" data-right="1" data-why="For a photon and its filter, that’s right. For a spin, 90° means half and half.||Then some atoms would say up, and right after that, down. But up and down exclude each other." data-graph>
+        <h3>When does nobody go along?</h3>
+        <p class="q"><span class="ask">Turn the magnet further and further away from the arrow. Predict: at which tilt does no atom go along the magnet any more?</span> <span class="then">Then press “At every tilt”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">At 180°, when the magnet is upside down. <span class="more">Press “a photon” to compare: its curve falls twice as fast. For a spin, it’s the cosine squared of half the angle. Press “the equation” to see it. That’s the equation to remember from lecture 18.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 8:01: how often?</p>
+      </li>
+      <li data-task='{"exp":"three"}' data-guess="All of them|Half of them|None of them" data-right="1" data-why="They did say up at the first magnet. But the question in between has changed their state.||They don’t point down now, either. Right is half up and half down.">
+        <h3>Ask again</h3>
+        <p class="q"><span class="ask">All atoms say up. Now ask right or left, and keep those that say right. Then ask them again: up or down? Predict: how many of those still say up?</span> <span class="then">Then press “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Half of them: about 250 of 500. <span class="more">Behind the middle magnet, each atom points to the right. It doesn’t know any more that it once said up. In lecture 18, Alice and Bob find a listener that way: whoever asks along another axis changes the state.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 14:41: a key that shows a listener</p>
+      </li>
+      <li data-task='{"exp":"three","there":0}' data-guess="None, as before|About 250|About 500" data-right="1" data-why="You only add a filter, so how can it bring more? Because it also turns the arrow.||Half of the atoms pass the middle magnet. But then, only half of those say down.">
+        <h3>A filter that brings more</h3>
+        <p class="q"><span class="ask">Now the middle magnet is out. All atoms say up, and none of them says down at the end. Put it back in, on its side, and let only those go on that say right. Predict: how many of 1,000 atoms say down now?</span> <span class="then">Then press “in”, and “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About 250: half pass, and half of those say down. <span class="more">Read it from the right: ket up, bra right, ket right, bra down. The amplitude is 0.71 times 0.71, and its square is ¼. It’s the riddle of the three filters from <a href="../#lecture-2">lecture 2</a>, now with spins.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 22:39: your turn</p>
+      </li>
+      <li data-task='{"exp":"three"}' data-guess="None|About 250|About 500" data-right="0" data-why="|That’s what one of the two beams brings alone.|That would be 250 from each beam. But here, you have to add first, and then square.">
+        <h3>Forget the answer</h3>
+        <p class="q"><span class="ask">One step past the lecture: let both beams of the middle magnet go on, and bring them back together. Nobody can tell which way an atom took. Predict: how many of 1,000 atoms say down at the end?</span> <span class="then">Then press “both, together again”, and “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">None. All 1,000 say up again. <span class="more">There are two ways to “down”. Over the right, the amplitude is ½, and over the left, it’s −½. Together, that’s zero. So the magnet alone hasn’t changed the arrow. As long as nothing tells the way, the old ket is still there.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 22:39: your turn, and one step further</p>
+      </li>
+      <li data-task='{"exp":"three","gate":"join"}' data-guess="None, as before|About 250|About 500" data-right="2" data-why="You don’t stop any atom, that’s true. But now, something knows the way, so the amplitudes don’t add any more.|That’s from one beam. Now, both beams get through.|">
+        <h3>Now look</h3>
+        <p class="q"><span class="ask">Again, both beams go on, and you block nobody. But now, a detector notes the way of each atom. Predict: how many of 1,000 atoms say down?</span> <span class="then">Then press “both, and look”, and “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About 500. Now the squares add: ¼ over the right, and ¼ over the left. <span class="more">It’s the same as in <a href="one-slit-then-both.html">lab 2</a>: as soon as a detector knows the slit, the stripes are gone.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 14:41: a key that shows a listener, and one step further</p>
+      </li>
+      <li data-task='{"exp":"many","N":1}' data-guess="None|About 1|About 780" data-right="2" data-why="For a single magnet, that’s right. But now, each magnet only asks for a small turn.|That would be a half at each of ten magnets. But for a half, you need 90° from one to the next.|">
+        <h3>Turn it by asking</h3>
+        <p class="q"><span class="ask">One step past the lecture: no atom that says up gets through a magnet that asks for down. Now put ten magnets in a row, each one tilted by 18° more than the one before. The last one asks for down. Predict: how many of 1,000 atoms arrive?</span> <span class="then">Then press “10”, and “Send the atoms”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">About 780. At each magnet, 98 of 100 go on. <span class="more">Each small question turns the arrow by a small angle. The more magnets you take, the more atoms arrive: press “For each number”. But you can also turn an arrow without losing a single atom. That’s what <a href="../#lecture-19">lecture 19</a> is about.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 8:01: how often? And one step further</p>
+      </li>
+      <li data-task='{"exp":"box","src":"oven"}' data-guess="With a magnet along z|With a magnet along x|Not at all" data-right="1" data-why="Along z, both of them give half and half. Try it.||Both are half up and half down. But only one of them is a single ket.">
+        <h3>Two beams that look alike</h3>
+        <p class="q"><span class="ask">Half of the atoms from the oven say up, and half say down. But with ket right, it’s the same. Predict: how can you tell these two beams apart?</span> <span class="then">Then press “Along all three axes” for “the oven”, and again for “→”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">With a magnet along x. Ket right always says +1 there, but the beam from the oven splits again. <span class="more">The oven doesn’t make one ket. It makes a list of kets, each with its odds. The arrows of this list cancel, so its r sits in the middle of the ball.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 20:32: what sits in the middle?</p>
+      </li>
+      <li data-task='{"exp":"box","src":"i"}' data-guess="To the middle of the ball|Towards x|Towards y" data-right="2" data-why="Only a list of kets can sit there. This is one ket, so its arrow has length one.|That’s the ket (1; 1)/√2. The i is a quarter turn of the phase, and it turns the arrow by 90°.|">
+        <h3>A one and an i</h3>
+        <p class="q"><span class="ask">The ket (1; i)/√2 has the same share of up and down, but there’s an i in front of down. Predict: where does its arrow lead?</span> <span class="then">Then press “Along all three axes”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Towards y. <span class="more">Along z and along x, it’s half and half. But along y, all atoms say +1. So the phase between up and down has become a direction in the room.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 10:42: the arrow comes back</p>
+      </li>
+      <li data-task='{"exp":"box","src":"iron"}' data-guess="1|¾|½" data-right="2" data-why="Only the arrow of a single ket is that long.|That’s the share of up. But the quarter that’s down pulls the other way.|" data-graph>
+        <h3>Three up, one down</h3>
+        <p class="q"><span class="ask">In a magnet like iron, let’s say that three quarters of the electrons at the wall are up, and one quarter is down. This source makes such a list. Predict: how long is its arrow r?</span> <span class="then">Then press “Along all three axes”.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">½, that’s ¾ minus ¼. <span class="more">So the length of r says how well you know the state. For electrons in a magnet, lecture 18 calls it the spin polarization P. It decides how well you can read a bit by tunneling.</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 20:32: what sits in the middle?</p>
+      </li>
+      <li data-task='{"exp":"box","src":"1"}' data-guess="One|Two|Three" data-right="2" data-why="One axis gives you one side of the arrow. That’s only enough if all atoms say the same.|Two sides can be short because the third one is long.|" data-graph>
+        <h3>A sealed box</h3>
+        <p class="q"><span class="ask">Nobody tells you what box 1 sends: always the same ket, or a list of kets. Predict: along how many axes do you have to ask to find out?</span> <span class="then">Then press “Along all three axes”, and write the arrow down. Only then, open the box.</span></p>
+        <button type="button">Open this task</button>
+        <details><summary>Check your answer</summary><p class="a">Three. The arrow has three sides, and you need its length. <span class="more">Box 1 has about ½ along x, 0 along y and ½ along z. So its length is about 0.7, and it’s a list. Now try boxes 2 to 4. Which of them always send the same ket?</span></p></details>
+        <p class="from"><a href="../#lecture-18">Lecture 18</a>, 20:32: what sits in the middle?</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="method band" aria-labelledby="how-title">
+    <h2 id="how-title">What the lab does, and what it leaves out</h2>
+    <div>
+      <p><strong>What is put in, and what comes out.</strong> An atom is a wave with two amplitudes at each place, one for up and one for down. In a magnet, its energy is −μ · B, and Pauli’s three tables are part of that. In 32 small steps, the field pulls this wave apart, and the tables say how the two amplitudes mix. Then each atom lands at one place, drawn with the chance that the wave has there. It goes on to the next magnet with the two amplitudes from this place. For the plate, the lab also follows each atom through the field in small steps of time, with one Bohr magneton, g = 2.0023 and the mass of silver. All of this is put in. The two spots and all shares come out, and every share is counted, atom by atom.</p>
+      <p><strong>Read the pictures with care.</strong> The golden arrow on a magnet is its axis, as you see it when you look along the beam. The beams aren’t to scale: in reality, they’re a fifth of a millimetre apart. Spin up goes up, because the field points down and is stronger above. A silver atom has 47 electrons, but 46 of them cancel in pairs. A magnet can only push an atom sideways, and not along its way. Here, the atoms fly along y. So to ask along y, the lab lets them fly along −x instead, and then y is on the right. In the ball, y points away from you, and it’s drawn to the upper right. With 1,000 atoms, chance scatters a share by typically 1.6%. One run in twenty is off by more than twice as much. So now and then, a tick is missing. Send new atoms, and it’s back.</p>
+      <p><strong>Left out:</strong> the strong, even part of the field. It turns each arrow around the axis of the magnet, more than a hundred thousand times. The two spots don’t care. But when two beams come back together, both ways must turn the arrow by the same angle, to a small part of one turn. In the lab, they do. In reality, that’s very hard. In 2021, a group in Israel reported <a href="https://doi.org/10.1126/sciadv.abg2879">a complete loop</a> with cold atoms. The field of a real magnet can’t change along z alone, so it also pulls a little to the side. And the atoms of the oven never hit each other here. Cheat sheet: <a href="../Video_18_Spin_an_Arrow_with_Two_Answers_cheat_sheet.pdf">18</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <p>Part of <a href="../">Applied Quantum Mechanics</a>, a lecture course in 30 videos by Professor Nano. SI units throughout.</p>
+  <p><a href="./">All labs</a><a href="https://professornano.me">professornano.me</a></p>
+</footer>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../assets/lab-kit.js"></script>
+<script src="../assets/spin-engine.js"></script>
+<script src="../assets/spin-lab.js"></script>
+</body>
+</html>

@@ -12,8 +12,9 @@ const LabKit = (() => {
   const fixed = (v, d) => { const t = v.toFixed(d); return neat(Number(t) ? t : t.replace('-', '')); };    // always d digits
   const sig = v => { const a = Math.abs(v); return fixed(v, a >= 99.95 ? 1 : a >= 9.995 ? 1 : 2); };     // energies: 168.4, 56.1, 1.92
   const percent = (v, d = 1) => (v > 1e-8 && v < 0.5 * 10 ** (-d - 2) ? '< ' + plain(10 ** -d, d) : plain(v * 100, d)) + '%';
+  const again = ['reload', 'back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type);
   const number = text => { // also 1/2 and ½
-    const t = text.trim().replace(',', '.').replace('−', '-').replace(/½|¼|¾/, c => ({ '½': '.5', '¼': '.25', '¾': '.75' })[c]), [a, b] = t.split('/').map(parseFloat); return b ? a / b : a;
+    const s = text.trim(), t = (/^[1-9]\d{0,2}([, ]\d{3})+(\.\d+)?$/.test(s) ? s.replace(/[, ]/g, '') : s).replace(',', '.').replace('−', '-').replace(/½|¼|¾/, c => ({ '½': '.5', '¼': '.25', '¾': '.75' })[c]), [a, b] = t.split('/').map(parseFloat); return b ? a / b : a;
   };
 
   // ---------- Page
@@ -57,7 +58,7 @@ const LabKit = (() => {
   function axes(p, [a, b], [lo, hi], { xs, ys, xname, yname, xshow = v => plain(v), yshow = v => plain(v) }) {
     const { g, w, h, small } = p, x0 = small ? 46 : 58, x1 = w - 14, y0 = h - 24, y1 = 24, X = v => x0 + (x1 - x0) * (v - a) / (b - a), Y = v => y0 - (y0 - y1) * (v - lo) / (hi - lo);
     for (const v of ys) { stroke(g, v ? INK.rule : '#6d717b', v ? 1 : 1.4, [[x0, Y(v)], [x1, Y(v)]]); say(g, yshow(v), x0 - 8, Y(v) + 5, { color: INK.soft, size: 13, align: 'right', weight: 500 }); }
-    let edge = -99; const wide = say(g, xname, x1, h - 6, { color: INK.soft, size: 13, align: 'right', weight: 500 }); for (const v of xs) { const x = X(v), t = xshow(v); if (x - edge < 30 || x > x1 - wide - 16) continue; stroke(g, '#6d717b', 1, [[x, y0], [x, y0 + 4]]); say(g, t, x, h - 6, { color: INK.soft, size: 13, align: 'center', weight: 500 }); edge = x; }
+    let edge = -99; const wide = say(g, xname, x1, h - 6, { color: INK.soft, size: 13, align: 'right', weight: 500 }); for (const v of xs) { const x = X(v), t = xshow(v); if (x - edge < 30 || xname && x > x1 - wide - 16) continue; stroke(g, '#6d717b', 1, [[x, y0], [x, y0 + 4]]); say(g, t, Math.min(x, w - 12), h - 6, { color: INK.soft, size: 13, align: 'center', weight: 500 }); edge = x; }
     say(g, yname, x0 - 8 > 0 ? 4 : 0, 13, { color: INK.soft, size: 13, weight: 500 }); return { ...p, X, Y, x0, x1, y0, y1 };
   }
 
@@ -72,7 +73,7 @@ const LabKit = (() => {
       eq.lines.forEach((l, k) => {
         let ln = li.children[k + 1]; if (!ln) { ln = document.createElement('div'); ln.className = 'ln'; ln.innerHTML = '<div class="tex"></div><output class="res"></output><output class="chip"></output><div class="how"></div>'; li.append(ln); }
         const [t, res, chip, how] = ln.children; if (ln.dataset.code !== l.code) { ln.dataset.code = l.code; ln.classList.remove('wide'); tex(t, l.code); }
-        put(res, l.res); put(chip, l.got === null ? l.wait || 'not yet' : l.got); chip.className = 'chip' + (l.got === null ? ' none' : l.same ? ' same' : l.ok ? ' ok' : ''); put(how, l.how || ''); how.hidden = !l.how;
+        put(res, l.res); put(chip, l.got === null ? l.wait || 'not yet' : l.got); chip.className = 'chip' + (l.got === null ? ' none' : l.same ? ' same' : l.ok ? ' ok' : ''); chip.hidden = l.got === ''; put(how, l.how || ''); how.hidden = !l.how;
         if (!ln.classList.contains('wide') && t.scrollWidth > t.clientWidth + 1) ln.classList.add('wide');
       });
     });
@@ -91,9 +92,9 @@ const LabKit = (() => {
 
   // ---------- Tasks. Their texts are in the list #tries at the end of the page, and the bar at the foot of the lab shows one of
   // them. `setUp` gets a task's settings. A prediction sets the lab up too, but only the first time, so that no work is lost.
-  function taskBar(setUp) {
+  function taskBar(setUp, clean) {                                        // clean: each task starts with its own set-up, so that the one before gives nothing away
     const tasks = [...$('tries').children], html = (id, x) => { $(id).innerHTML = x; };
-    let task = 0, ready = -1;                                             // the task that the lab is set up for
+    let task = 0, ready = -1; const tab = 'task ' + location.pathname, note = () => { try { sessionStorage.setItem(tab, task + ' ' + ready); } catch { /* not allowed in some frames */ } };                                             // the task that the lab is set up for
     const answer = open => {
       $('task-a').hidden = !open; $('task-check').setAttribute('aria-expanded', open); put($('task-check'), open ? 'Hide the answer' : 'Check your answer'); $('task-guess').classList.toggle('checked', open); $('task').classList.toggle('open', open);
       const li = tasks[task], mine = [...$('task-guess').children].findIndex(b => b.getAttribute('aria-pressed') === 'true'), why = mine < 0 || mine === +li.dataset.right ? '' : (li.dataset.why || '').split('|')[mine]; $('task-a').querySelector('.why')?.remove();
@@ -107,9 +108,9 @@ const LabKit = (() => {
       const rest = $('task-a').querySelector('.more'), show = document.createElement('button');
       if (rest) { show.type = 'button'; show.className = 'read-on'; show.textContent = 'Read on'; rest.hidden = true; rest.before(show); show.addEventListener('click', () => { rest.hidden = false; show.remove(); reveal(); }); }     // the picture stays in view until more is asked for
       html('task-guess', guess.split('|').map((x, k) => `<button type="button" aria-pressed="false"${k === +right ? ' data-right' : ''}>${x}</button>`).join(''));
-      $('task-prev').disabled = !j; $('task-next').disabled = j === tasks.length - 1; answer(false);
+      $('task-prev').disabled = !j; $('task-next').disabled = j === tasks.length - 1; note(); answer(false);
     };
-    const begin = () => { ready = task; $('task').classList.add('set-up'); setUp(JSON.parse(tasks[task].dataset.task)); show(); };
+    const begin = () => { ready = task; note(); $('task').classList.add('set-up'); setUp(JSON.parse(tasks[task].dataset.task)); show(); };
     const show = () => { (matchMedia('(max-width: 680px)').matches && $('picture') || $('bench')).scrollIntoView({ behavior: 'instant' }); reveal(); };
     const reveal = () => requestAnimationFrame(() => requestAnimationFrame(() => { // the graph may be hidden behind the task. Then move up, but keep the picture, unless the graph has the answer
       const at = id => $(id).getBoundingClientRect(), over = at('curve').bottom + 6 - $('task').parentNode.getBoundingClientRect().top, room = 'graph' in tasks[task].dataset ? over : at('picture').top - 4; if (over > 0 && room > 0) scrollBy({ top: Math.min(over, room), behavior: 'instant' });
@@ -117,12 +118,14 @@ const LabKit = (() => {
     $('task-set').addEventListener('click', begin);
     $('task-guess').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const again = b.getAttribute('aria-pressed') === 'true'; for (const x of $('task-guess').children) x.setAttribute('aria-pressed', x === b && !again); if (again) return $('task-a').hidden || answer(true); if (ready !== task) begin(); if (!$('task-a').hidden) answer(true); });
     $('task-check').addEventListener('click', () => { answer($('task-a').hidden); if (!$('task-a').hidden) reveal(); });
-    $('task-prev').addEventListener('click', () => showTask(task - 1));
-    $('task-next').addEventListener('click', () => showTask(task + 1));
+    $('task-prev').addEventListener('click', () => { showTask(task - 1); if (clean) begin(); });
+    $('task-next').addEventListener('click', () => { showTask(task + 1); if (clean) begin(); });
     $('task-fold').addEventListener('click', () => fold(!$('task').classList.contains('shut')));
     tasks.forEach((li, j) => li.querySelector('button').addEventListener('click', () => { showTask(j); fold(false); begin(); }));
-    showTask(0); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
+    let back = [0, -1];                                                   // a reload keeps the experiment, so it keeps the task, too
+    try { const x = (sessionStorage.getItem(tab) || '').split(' ').map(Number); if (again && tasks[x[0]]) back = x; } catch { /* then start with the first one */ }
+    ready = back[1]; showTask(back[0]); if (matchMedia('(max-width: 680px), (max-height: 720px)').matches) fold(true);
   }
 
-  return { $, INK, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, axes, writeSheet, drag, taskBar };
+  return { $, INK, again, neat, plain, fixed, sig, percent, number, put, fill, tex, texOnPage, boxes, sheet, stroke, area, dot, arrow, say, nice, ticks, axes, writeSheet, drag, taskBar };
 })();
