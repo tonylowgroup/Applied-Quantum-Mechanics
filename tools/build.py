@@ -107,6 +107,7 @@ if online: intro += ' Got a question? <a href="#pico">Ask Pico</a> under the vid
 ask = 'Post your question in the comments under the video, and Pico will answer you there.' if online else 'Once a video is on YouTube, post your question in the comments under it, and Pico will answer you there.'
 start = f'<a class="btn" href="{watch(1)}">Watch lecture 1</a><a class="btn line" href="#lectures">See all 30 lectures</a><a class="btn line" href="#cheat-sheets">Get the cheat sheets</a>' if watch(1) else \
         '<a class="btn" href="#videos">See what’s coming</a><a class="btn line" href="#lectures">All 30 lectures</a><a class="btn line" href="#cheat-sheets">Get the cheat sheets</a>'
+hours = 'He checks for new comments once an hour, from 6:36 AM to 10:36 PM Central, every day. A question posted overnight waits until 6:36 AM.'    # the same check as on Applied Electromagnetics
 pick = '\n      <p class="go"><a class="btn" href="#videos">Pick a video and ask</a></p>' if online else ''
 menu = '<a href="#cheat-sheets">Cheat sheets</a><a href="#lectures">Lectures</a>' + ('<a href="#homework">Homework</a>' if sets else '') + ('<a href="labs/">Labs</a>' if LABS else '')
 hw = ''
@@ -172,7 +173,8 @@ page = f'''<!DOCTYPE html>
     <div>
       <h2>Meet Pico, Professor Nano’s TA</h2>
       <p class="lead">Is a step unclear, or do you wonder “what if”? {ask}</p>
-      <p>Pico is the course’s AI teaching assistant. Any question about the lecture is welcome, also a basic one. If you’re stuck, somebody else is too. It helps if you give the minute in the video and say what you expected to happen.</p>{pick}
+      <p>Pico is the course’s AI teaching assistant. Any question about the lecture is welcome, also a basic one. If you’re stuck, somebody else is too. It helps if you give the minute in the video and say what you expected to happen.</p>
+      <p>{hours}</p>{pick}
       <h3>Why is he called Pico?</h3>
       <p>Pico means a trillionth, and nano means a billionth. So a pico is a thousand times smaller than a nano: the right size for Professor Nano’s assistant. See how far light gets in each:</p>
       <dl>
@@ -261,6 +263,8 @@ $$
 <img src="images/pico.png" width="220" alt="Pico, a small round character with arrows for hair, round blue glasses, a plus sign for a nose, and a pencil almost as tall as he is">
 
 Pico is the course's AI teaching assistant. Is a step unclear, or do you wonder "what if"? {ask} It helps if you give the minute in the video and say what you expected to happen.
+
+{hours}
 
 **Why "Pico"?** Pico means a trillionth, and nano means a billionth. So a pico is a thousand times smaller than a nano: the right size for Professor Nano's assistant. In a nanosecond, light travels 30 cm. In a picosecond, it travels 0.3 mm.
 

@@ -21,6 +21,8 @@ $$
 
 Pico is the course's AI teaching assistant. Is a step unclear, or do you wonder "what if"? Once a video is on YouTube, post your question in the comments under it, and Pico will answer you there. It helps if you give the minute in the video and say what you expected to happen.
 
+He checks for new comments once an hour, from 6:36 AM to 10:36 PM Central, every day. A question posted overnight waits until 6:36 AM.
+
 **Why "Pico"?** Pico means a trillionth, and nano means a billionth. So a pico is a thousand times smaller than a nano: the right size for Professor Nano's assistant. In a nanosecond, light travels 30 cm. In a picosecond, it travels 0.3 mm.
 
 Pico can make mistakes, so say so in the comments if an answer looks wrong. If he isn't sure, he asks Professor Nano first. Comments are public: please leave out grades and private details.
