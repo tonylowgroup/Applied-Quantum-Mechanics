@@ -1,4 +1,4 @@
-// Lab 2: the page. The engine adds up the hands and lets the electrons land; here are the settings, the picture, the graph and
+// Lab 1: the page. The engine adds up the hands and lets the electrons land; here are the settings, the picture, the graph and
 // the equations to compare with.
 (() => {
   const { $, INK, plain, fixed, number, put, fill, sheet, stroke, area, dot, arrow, say, ticks, drag, axes } = LabKit, S = SlitsEngine;

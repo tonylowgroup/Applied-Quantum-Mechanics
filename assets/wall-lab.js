@@ -1,4 +1,4 @@
-// Lab 5: the page. The engine walks back through the wall; here are the settings, the pictures, the graph and the equations to
+// Lab 3: the page. The engine walks back through the wall; here are the settings, the pictures, the graph and the equations to
 // compare with. Every reading comes from a walk through the wall on show.
 (() => {
   const { $, INK, plain, fixed, number, put, fill, sheet, stroke, area, dot, arrow, say, drag, axes } = LabKit, W = WallEngine;

@@ -1,4 +1,4 @@
-// Lab 2: the physics. Electrons go through a wall with two slits, and each one makes one dot on the screen.
+// Lab 1: the physics. Electrons go through a wall with two slits, and each one makes one dot on the screen.
 //
 // There is no formula for stripes in here. The lab cuts each slit into 32 points and draws a straight way from each point to each
 // place on the screen. A way of length r brings a hand that is turned by k r, and the lab adds up the hands (lecture 1, 1.3).

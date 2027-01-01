@@ -1,4 +1,4 @@
-// Lab 5: the physics. Schrödinger's equation for one energy, walked back in small steps from the exit to the entrance, for a
+// Lab 3: the physics. Schrödinger's equation for one energy, walked back in small steps from the exit to the entrance, for a
 // wall of any shape. A second part lets an electron leak out of a level in small steps of time. No matrices of layers, no
 // area under κ, no sum of echoes: those are the equations that the lab is compared with.
 const WallEngine = (() => {

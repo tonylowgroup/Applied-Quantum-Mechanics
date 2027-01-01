@@ -1,4 +1,4 @@
-// Lab 3: the page. The engine turns the hands and lets the pairs hop; here are the settings, the pictures, the graphs and the
+// Lab 5: the page. The engine turns the hands and lets the pairs hop; here are the settings, the pictures, the graphs and the
 // equations to compare with.
 (() => {
   const { $, INK, plain, fixed, number, put, fill, sheet, stroke, area, dot, arrow, say, ticks, drag, axes } = LabKit, S = LoopEngine;
