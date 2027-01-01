@@ -256,7 +256,7 @@ $$
 - **What you see:** animated waves, computed from Schrödinger's equation, in SI units throughout.
 - **What you take away:** a cheat sheet for each video, and eight problems with worked solutions, free to download here.
 
-**[Course website]({SITE})** · [Cheat sheets](#cheat-sheets){" · [Homework](#homework)" if sets else ""}{" · [Labs](#labs)" if LABS else ""} · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
+**[Course website]({SITE})**{f" · **[Watch on YouTube](https://www.youtube.com/playlist?list={PLAYLIST})**" if PLAYLIST else ""} · [Cheat sheets](#cheat-sheets){" · [Homework](#homework)" if sets else ""}{" · [Labs](#labs)" if LABS else ""} · [All 30 lectures](#all-30-lectures) · [Textbook](#textbook) · [professornano.me](https://professornano.me)
 
 ## Meet Pico, Professor Nano's TA
 

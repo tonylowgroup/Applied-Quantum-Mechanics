@@ -3,7 +3,7 @@
 youtube   the video's id on YouTube (the part after "watch?v="). None shows "Coming soon to YouTube".
 homework  one line about the problems. The section shows a set as soon as its PDF lies in the top folder.
 """
-PLAYLIST = None              # the id of the YouTube playlist, once it exists
+PLAYLIST = 'PLb2sANFeU0mM'   # the id of the YouTube playlist
 SHOW_SOLUTIONS = True        # shows a button for every *_homework_solutions.pdf in the top folder (Professor Nano, 31 Dec 2026)
 LABS = [                     # one dict per lab; its page lies in labs/, its picture in images/
     dict(n=1, file='one-slit-then-both.html', image='lab_01_one_slit_then_both.png', name='One slit, then both', lectures=[1, 24],
@@ -232,4 +232,14 @@ for _n, _line in {
     30: 'Eight problems: a wall that you lower and raise by a program, two atoms that change places, a meter that tells a singlet from a triplet, a CNOT from two half swaps, why no list and no message can explain the link, and a helper that finds a mistake without learning the state.',
 }.items():
     L[_n]['homework'] = _line
+# the videos on YouTube: the part of each address after "watch?v="
+for _n, _id in {
+    1: 'Wx28ReZeU3M', 2: '2ycrH-TIBrQ', 3: '_M8cm0L7_gE', 4: 'eiTRatCxrc0', 5: 'Vdil7tdg0nQ',
+    6: 'wn-V5g0dB6c', 7: 'N4FXyN0PQI0', 8: 'VZZVfLYWpIU', 9: 'YoM6YLM-KrQ', 10: 'CH9NPbgTNvA',
+    11: 'rGVJtV_GJgU', 12: 'XbFMCNQmcos', 13: 'HPbM9atEn7U', 14: 'Pt0xCZ3NMiY', 15: 'X5sGQ2_WqlI',
+    16: 'ECJxKDzQJ1s', 17: 'Q2PDgFZvbmA', 18: '3oMz4ctBLn4', 19: '1F9X1wayZew', 20: 'x73gX5n9WbY',
+    21: '2n64G-_OgZI', 22: 'cgkgoe5BHdw', 23: 'IsETpicuC04', 24: 'kpcuPxt_iJA', 25: 'NAHg5OEGDII',
+    26: 'xlMyvb__dJ4', 27: 'UCf6w8qjHSI', 28: 'ewFvcuDBwlM', 29: '3eH5QiuzUb8', 30: 'xv9q8-wXcSs',
+}.items():
+    L[_n]['youtube'] = _id
 assert list(L) == list(range(1, 31)) and [n for p in PARTS for n in range(p[2], p[3] + 1)] == list(range(1, 31))
